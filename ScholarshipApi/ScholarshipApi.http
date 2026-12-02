@@ -1,0 +1,89 @@
+@host = https://localhost:7100
+
+### 1) Register an applicant (copy verificationUrl from the response and open it with GET)
+POST {{host}}/api/account/register
+Content-Type: application/json
+
+{ "firstName": "Juan", "lastName": "Dela Cruz", "studentNumber": "2024-12345", "email": "juan@example.com", "password": "Passw0rd!23", "confirmPassword": "Passw0rd!23" }
+
+### 2) Verify email (paste the verificationUrl from step 1)
+GET {{host}}/api/account/confirm-email?userId=PASTE&token=PASTE
+
+### 3) Login (copy "token" from the response into @token below)
+POST {{host}}/api/account/login
+Content-Type: application/json
+
+{ "email": "juan@example.com", "password": "Passw0rd!23" }
+
+###
+@token = PASTE_JWT_HERE
+
+### Browse open scholarships (public)
+GET {{host}}/api/scholarships
+
+### Submit an application (applicant) - attach a real file in the editor
+POST {{host}}/api/applications
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=X
+
+--X
+Content-Disposition: form-data; name="scholarshipId"
+
+1
+--X
+Content-Disposition: form-data; name="documents"; filename="grades.pdf"
+Content-Type: application/pdf
+
+< ./grades.pdf
+--X--
+
+### Logout (this token stops working)
+POST {{host}}/api/account/logout
+Authorization: Bearer {{token}}
+
+### Access denied message
+GET {{host}}/api/account/access-denied
+
+### My applications / status history
+GET {{host}}/api/applications
+Authorization: Bearer {{token}}
+
+### ---------- ADMIN (login as admin@scholarship.local first, put its token in @token) ----------
+
+### Dashboard
+GET {{host}}/api/admin/dashboard
+Authorization: Bearer {{token}}
+
+### Filter applications
+GET {{host}}/api/admin/applications?status=Pending
+Authorization: Bearer {{token}}
+
+### Change status
+PUT {{host}}/api/admin/applications/1/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "UnderReview", "notes": "Documents received." }
+
+### Create scholarship
+POST {{host}}/api/admin/scholarships
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "New Grant", "provider": "Office", "category": "Academic", "description": "Test", "benefit": "PHP 10,000",
+  "requirements": "Grades, ID", "gwaRequirement": 2.0, "startDate": "2026-12-01", "deadline": "2027-02-01", "totalSlots": 10 }
+
+### Deactivate scholarship (history kept)
+PATCH {{host}}/api/admin/scholarships/1/active
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "isActive": false }
+
+### Duplicate accounts / purge stagnant
+GET {{host}}/api/admin/accounts/duplicates
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/api/admin/accounts/purge-stagnant
+Authorization: Bearer {{token}}

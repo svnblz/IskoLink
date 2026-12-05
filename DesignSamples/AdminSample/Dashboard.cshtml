@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "Overview";
+
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    var name = (User.Identity?.Name ?? "Admin").Split('@')[0];
+
+    int applicantCount = ViewBag.ApplicantCount ?? 0;
+    var recent = (List<string>)(ViewBag.Recent ?? new List<string>());
+    var tiles = new[] { "t1", "t2", "t3" };
+}
+
+<section class="row2">
+    <div class="hero">
+        <div class="ring" aria-hidden="true"></div>
+        <h1>@greeting, @name</h1>
+        <p>
+            @if (applicantCount == 0)
+            {
+                @:No applicants have registered yet.
+            }
+            else
+            {
+                @:There @(applicantCount == 1 ? "is" : "are") @applicantCount registered @(applicantCount == 1 ? "applicant" : "applicants") on IskoLink.
+            }
+        </p>
+        <a class="cta" asp-action="Applicants">View applicants</a>
+    </div>
+
+    <div class="stats" aria-label="Key figures">
+        <div class="card stat">
+            <span class="l">Registered applicants</span>
+            <span class="n">@applicantCount</span>
+            <span class="chip g">Live count</span>
+        </div>
+        <div class="card stat">
+            <span class="l">Applications</span>
+            <span class="n">&mdash;</span>
+            <span class="chip m">Coming soon</span>
+        </div>
+        <div class="card stat">
+            <span class="l">Pending</span>
+            <span class="n">&mdash;</span>
+            <span class="chip m">Coming soon</span>
+        </div>
+        <div class="card stat">
+            <span class="l">Closing soon</span>
+            <span class="n">&mdash;</span>
+            <span class="chip m">Coming soon</span>
+        </div>
+    </div>
+</section>
+
+<section class="row2">
+    <div class="card">
+        <div class="ph"><h2>Recent applicants</h2><span class="sub">First 5 accounts</span></div>
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr><th>Applicant</th><th>Role</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @if (recent.Count == 0)
+                    {
+                        <tr><td colspan="3" class="empty">No applicants yet.</td></tr>
+                    }
+                    else
+                    {
+                        for (int i = 0; i < recent.Count; i++)
+                        {
+                            var email = recent[i];
+                            var letter = string.IsNullOrEmpty(email) ? "?" : email.Substring(0, 1).ToUpper();
+                            <tr>
+                                <td><span class="tile @tiles[i % 3]">@letter</span>@email</td>
+                                <td>Applicant</td>
+                                <td><span class="chip g">Active</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="ph"><h2>Quick actions</h2></div>
+        <div class="qa">
+            <a class="qbtn solid" asp-action="Applicants">View all applicants</a>
+            <a class="qbtn" href="#">Review applications</a>
+            <a class="qbtn" href="#">Add scholarship</a>
+        </div>
+    </div>
+</section>

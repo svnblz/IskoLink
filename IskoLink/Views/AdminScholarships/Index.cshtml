@@ -1,0 +1,87 @@
+@model IEnumerable<IskoLink.Models.Scholarship>
+@{
+    ViewData["Title"] = "Manage Scholarships";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1 text-maroon fw-bold">Scholarships</h1>
+        <p class="small-muted mb-0">Create, update, and manage scholarship listings.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-maroon">+ Create Scholarship</a>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2>All Scholarship Listings</h2>
+        <span class="small-muted">@Model.Count() total</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Provider</th>
+                    <th>Deadline</th>
+                    <th>Slots</th>
+                    <th>Applications</th>
+                    <th>Status</th>
+                    <th style="width:220px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8" class="empty-state">No scholarships yet. Create the first listing.</td></tr>
+            }
+            @foreach (var item in Model)
+            {
+                var approved = item.Applications.Count(a => a.Status == "Approved");
+                <tr>
+                    <td>
+                        <div class="fw-semibold">@item.Name</div>
+                        <div class="small text-muted">@item.Requirements.Count requirement(s)</div>
+                    </td>
+                    <td>@item.Category</td>
+                    <td>@item.Provider</td>
+                    <td>@(item.Deadline?.ToString("MMM dd, yyyy") ?? "No deadline")</td>
+                    <td>
+                        @if (item.TotalSlots.HasValue)
+                        {
+                            <span>@approved / @item.TotalSlots</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Unlimited</span>
+                        }
+                    </td>
+                    <td>@item.Applications.Count</td>
+                    <td>
+                        @if (item.IsActive)
+                        {
+                            <span class="badge-status badge-active">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge-status badge-inactive">Closed</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            <a asp-action="Details" asp-route-id="@item.ScholarshipId" class="btn btn-sm btn-outline-maroon">View</a>
+                            <a asp-action="Edit" asp-route-id="@item.ScholarshipId" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form asp-action="ToggleActive" asp-route-id="@item.ScholarshipId" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm @(item.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                    @(item.IsActive ? "Close" : "Activate")
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

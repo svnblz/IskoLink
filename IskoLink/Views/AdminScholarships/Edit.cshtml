@@ -1,0 +1,26 @@
+@model IskoLink.ViewModels.ScholarshipFormViewModel
+@{
+    ViewData["Title"] = "Edit Scholarship";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-maroon text-decoration-none">&larr; Back to Scholarships</a>
+</div>
+<div class="panel">
+    <div class="panel-header">
+        <h2>Edit Scholarship</h2>
+    </div>
+    <div class="panel-body">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ScholarshipId" />
+            <partial name="_ScholarshipForm" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-maroon">Save Changes</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

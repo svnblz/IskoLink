@@ -1,0 +1,57 @@
+@model IskoLink.ViewModels.ScholarshipFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="Name" class="form-label">Scholarship Name</label>
+        <input asp-for="Name" class="form-control" placeholder="e.g. Academic Excellence Scholarship" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Category" class="form-label">Category</label>
+        <input asp-for="Category" class="form-control" placeholder="e.g. Merit-based" />
+        <span asp-validation-for="Category" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Provider" class="form-label">Provider</label>
+        <input asp-for="Provider" class="form-control" placeholder="e.g. University / LGU / Private Sponsor" />
+        <span asp-validation-for="Provider" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Benefit" class="form-label">Benefit (optional)</label>
+        <input asp-for="Benefit" class="form-control" placeholder="e.g. Full tuition + stipend" />
+        <span asp-validation-for="Benefit" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Description" class="form-label">Description</label>
+        <textarea asp-for="Description" class="form-control" rows="5" placeholder="Describe eligibility, coverage, and other details..."></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Deadline" class="form-label">Deadline</label>
+        <input asp-for="Deadline" class="form-control" type="date" />
+        <span asp-validation-for="Deadline" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="TotalSlots" class="form-label">Available Slots</label>
+        <input asp-for="TotalSlots" class="form-control" type="number" min="1" placeholder="Leave blank for unlimited" />
+        <span asp-validation-for="TotalSlots" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check mb-2">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Active (visible to applicants)</label>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="RequirementsText" class="form-label">Requirements (one per line)</label>
+        <textarea asp-for="RequirementsText" class="form-control" rows="5" placeholder="Certificate of Enrollment&#10;Copy of Grades&#10;Barangay Indigency"></textarea>
+        <div class="small-muted mt-1">Each line becomes a document requirement applicants can upload for.</div>
+        <span asp-validation-for="RequirementsText" class="text-danger small"></span>
+    </div>
+</div>

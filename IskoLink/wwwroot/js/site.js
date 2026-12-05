@@ -2,9 +2,12 @@
 // for details on configuring this project to bundle and minify static web assets.
 
 (function () {
-    var btn = document.getElementById('togglePassword');
-    var input = document.getElementById('Password');
-    if (btn && input) {
+    var buttons = document.querySelectorAll('.admin-password-toggle');
+    buttons.forEach(function (btn) {
+        var wrapper = btn.closest('.admin-password-wrap');
+        var input = wrapper && wrapper.querySelector('input');
+        if (!input) return;
+
         btn.addEventListener('click', function () {
             var show = input.getAttribute('type') === 'password';
             input.setAttribute('type', show ? 'text' : 'password');
@@ -13,7 +16,7 @@
             btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
             btn.setAttribute('title', show ? 'Hide password' : 'Show password');
         });
-    }
+    });
 })();
 
 (function () {

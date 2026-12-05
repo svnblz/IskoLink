@@ -17,7 +17,7 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm brand-bar box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm brand-bar @(User.Identity?.IsAuthenticated == true && User.IsInRole("Admin") ? "admin-brand-bar" : ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "home-brand-bar" : "") box-shadow mb-3">
             <div class="container">
                 <a class="navbar-brand brand-mark" asp-area="" asp-controller="Home" asp-action="Index">IskoLink</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"

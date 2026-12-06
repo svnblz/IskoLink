@@ -32,7 +32,12 @@
         <div class="admin-login-form-side">
             <div class="admin-login-form-wrap">
                 <div class="admin-login-top">
-                    <div class="admin-login-badge">Admin Portal</div>
+                    <div class="d-flex align-items-center gap-2">
+                        <a class="admin-back-home" asp-controller="Home" asp-action="Index" aria-label="Back to home" title="Back to home">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                        </a>
+                        <div class="admin-login-badge">Admin Portal</div>
+                    </div>
                     <button type="button" class="theme-toggle theme-toggle-light" id="themeToggle" aria-label="Switch to dark mode" title="Switch to dark mode">
                         <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3c.2 0 .4 0 .6.02A7 7 0 0 0 21 12.17c0 .21.01.41 0 .62Z"/></svg>
                         <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M17.01 17.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M17.01 6.99l1.77-1.77"/></svg>
@@ -77,6 +82,11 @@
                     <button type="submit" class="btn btn-maroon w-100 admin-login-submit">Sign in</button>
                 </form>
 
+                @if (TempData["AdminRegistrationSuccess"] is string registrationSuccess)
+                {
+                    <div class="alert alert-soft-success mt-3 mb-0" role="status">@registrationSuccess</div>
+                }
+                <p class="mt-3 mb-0"><a class="admin-register-link" asp-action="RegisterAdmin">Create an admin account</a></p>
                 <p class="admin-login-footer">&copy; 2026 IskoLink</p>
             </div>
         </div>

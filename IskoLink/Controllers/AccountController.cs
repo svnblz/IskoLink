@@ -1,3 +1,4 @@
+
 using IskoLink.Data;
 using IskoLink.Models;
 using IskoLink.ViewModels;
@@ -5,7 +6,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Data;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -41,6 +41,7 @@ namespace IskoLink.Controllers
             {
                 return RedirectToLocal(returnUrl);
             }
+
             return View(new LoginViewModel { ReturnUrl = returnUrl });
         }
 
@@ -49,26 +50,34 @@ namespace IskoLink.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
-            if (string.IsNullOrWhiteSpace(model.Email) || string.IsNullOrWhiteSpace(model.Password))
+            if (string.IsNullOrWhiteSpace(model.Email) ||
+                string.IsNullOrWhiteSpace(model.Password))
             {
                 ModelState.AddModelError(string.Empty, "Email and password are required.");
                 return View(model);
             }
 
             var user = await _userManager.FindByEmailAsync(model.Email.Trim());
+
             if (user == null)
             {
                 ModelState.AddModelError(string.Empty, "Invalid login attempt.");
                 return View(model);
             }
 
-            var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: false);
+            var result = await _signInManager.PasswordSignInAsync(
+                user,
+                model.Password,
+                model.RememberMe,
+                lockoutOnFailure: false);
+
             if (result.Succeeded)
             {
-                if (await _userManager.IsInRoleAsync(user, "Admin"))
+                if (await _userManager.IsInRoleAsync(user, Roles.Admin))
                 {
                     return RedirectToAction("Index", "Admin");
                 }
+
                 return RedirectToLocal(model.ReturnUrl);
             }
 
@@ -81,7 +90,11 @@ namespace IskoLink.Controllers
         public IActionResult RegisterAdmin()
         {
             if (string.IsNullOrWhiteSpace(GetAdminRegistrationKey()))
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, "Admin registration is not configured. Configure Admin:SetupKey using a secret provider.");
+            {
+                return StatusCode(
+                    StatusCodes.Status503ServiceUnavailable,
+                    "Admin registration is not configured. Configure Admin:SetupKey using a secret provider.");
+            }
 
             return View(new AdminRegistrationViewModel());
         }
@@ -92,25 +105,46 @@ namespace IskoLink.Controllers
         public async Task<IActionResult> RegisterAdmin(AdminRegistrationViewModel model)
         {
             var configuredKey = GetAdminRegistrationKey();
-            if (string.IsNullOrWhiteSpace(configuredKey))
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, "Admin registration is not configured. Configure Admin:SetupKey using a secret provider.");
 
-            var submittedKeyBytes = Encoding.UTF8.GetBytes(model.RegistrationKey ?? string.Empty);
-            var configuredKeyBytes = Encoding.UTF8.GetBytes(configuredKey);
-            if (submittedKeyBytes.Length != configuredKeyBytes.Length ||
-                !CryptographicOperations.FixedTimeEquals(submittedKeyBytes, configuredKeyBytes))
+            if (string.IsNullOrWhiteSpace(configuredKey))
             {
-                ModelState.AddModelError(nameof(model.RegistrationKey), "The admin registration key is invalid.");
+                return StatusCode(
+                    StatusCodes.Status503ServiceUnavailable,
+                    "Admin registration is not configured. Configure Admin:SetupKey using a secret provider.");
+            }
+
+            var submittedKeyBytes = Encoding.UTF8.GetBytes(
+                model.RegistrationKey ?? string.Empty);
+
+            var configuredKeyBytes = Encoding.UTF8.GetBytes(configuredKey);
+
+            if (submittedKeyBytes.Length != configuredKeyBytes.Length ||
+                !CryptographicOperations.FixedTimeEquals(
+                    submittedKeyBytes,
+                    configuredKeyBytes))
+            {
+                ModelState.AddModelError(
+                    nameof(model.RegistrationKey),
+                    "The admin registration key is invalid.");
             }
 
             if (!ModelState.IsValid)
+            {
                 return View(model);
+            }
 
-            if (!await _roleManager.RoleExistsAsync("Admin"))
-                return StatusCode(StatusCodes.Status500InternalServerError, "The Admin role is not configured in the database.");
+            if (!await _roleManager.RoleExistsAsync(Roles.Admin))
+            {
+                return StatusCode(
+                    StatusCodes.Status500InternalServerError,
+                    "The Admin role is not configured in the database.");
+            }
 
-            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
             var email = model.Email.Trim();
+
             var admin = new ApplicationUser
             {
                 UserName = email,
@@ -120,7 +154,10 @@ namespace IskoLink.Controllers
                 LastName = "User"
             };
 
-            var createResult = await _userManager.CreateAsync(admin, model.Password);
+            var createResult = await _userManager.CreateAsync(
+                admin,
+                model.Password);
+
             if (!createResult.Succeeded)
             {
                 await transaction.RollbackAsync();
@@ -128,7 +165,10 @@ namespace IskoLink.Controllers
                 return View(model);
             }
 
-            var roleResult = await _userManager.AddToRoleAsync(admin, "Admin");
+            var roleResult = await _userManager.AddToRoleAsync(
+                admin,
+                Roles.Admin);
+
             if (!roleResult.Succeeded)
             {
                 await transaction.RollbackAsync();
@@ -137,7 +177,10 @@ namespace IskoLink.Controllers
             }
 
             await transaction.CommitAsync();
-            TempData["AdminRegistrationSuccess"] = "Admin account created. You can now sign in.";
+
+            TempData["AdminRegistrationSuccess"] =
+                "Admin account created. You can now sign in.";
+
             return RedirectToAction(nameof(Login));
         }
 
@@ -158,6 +201,7 @@ namespace IskoLink.Controllers
         private string? GetAdminRegistrationKey()
         {
             var registrationKey = _configuration["Admin:RegistrationKey"];
+
             return string.IsNullOrWhiteSpace(registrationKey)
                 ? _configuration["Admin:SetupKey"]
                 : registrationKey;
@@ -166,15 +210,19 @@ namespace IskoLink.Controllers
         private void AddIdentityErrors(IdentityResult result)
         {
             foreach (var error in result.Errors)
+            {
                 ModelState.AddModelError(string.Empty, error.Description);
+            }
         }
 
         private IActionResult RedirectToLocal(string? returnUrl)
         {
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            if (!string.IsNullOrEmpty(returnUrl) &&
+                Url.IsLocalUrl(returnUrl))
             {
                 return Redirect(returnUrl);
             }
+
             return RedirectToAction("Index", "Home");
         }
     }

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace IskoLink.Controllers
 {
-    [Authorize(Roles = "Applicant")]
+    [Authorize(Roles = Roles.Applicant)]
     [Route("applicant/account")]
     public class ApplicantAccountController : Controller
     {

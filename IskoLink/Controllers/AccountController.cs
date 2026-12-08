@@ -5,7 +5,7 @@ using IskoLink.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.Data;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -129,7 +129,9 @@ namespace IskoLink.Controllers
             }
 
             if (!ModelState.IsValid)
+            {
                 return View(model);
+            }
 
             if (!await _roleManager.RoleExistsAsync(Roles.Admin))
             {
@@ -139,7 +141,7 @@ namespace IskoLink.Controllers
             }
 
             await using var transaction =
-                await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+                await _context.Database.BeginTransactionAsync();
 
             var email = model.Email.Trim();
 

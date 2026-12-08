@@ -1,8 +1,30 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "IskoLink";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="page-hero">
+    <p class="mb-1" style="opacity:.85; font-size:.9rem;">Welcome to</p>
+    <h1 class="display-5 fw-bold mb-2">IskoLink</h1>
+    <p class="mb-0" style="max-width: 720px;">A scholarship management portal connecting students with opportunities. Administrators can manage listings and review applications in one place.</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="panel h-100">
+            <div class="panel-body">
+                <h2 class="h5 text-maroon fw-bold">For Administrators</h2>
+                <p class="small-muted">Sign in to create scholarship listings, review submitted applications, check documents, and manage slots and deadlines.</p>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-maroon">Admin Login</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel h-100">
+            <div class="panel-body">
+                <h2 class="h5 text-maroon fw-bold">For Applicants</h2>
+                <p class="small-muted">Applicant-facing UI is not included in this build. The backend endpoints for browsing scholarships, applying, uploading documents, and managing your account are available for integration.</p>
+                <span class="badge-status badge-pending">Backend ready</span>
+            </div>
+        </div>
+    </div>
 </div>

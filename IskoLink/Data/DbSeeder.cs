@@ -1,3 +1,4 @@
+using IskoLink.Data;
 using IskoLink.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -13,11 +14,13 @@ namespace IskoLink.Data
 
             await context.Database.MigrateAsync();
 
-            if (!await roleManager.RoleExistsAsync(Roles.Admin))
-                await roleManager.CreateAsync(new IdentityRole(Roles.Admin));
+            const string adminRole = "Admin";
+            const string applicantRole = "Applicant";
 
-            if (!await roleManager.RoleExistsAsync(Roles.Applicant))
-                await roleManager.CreateAsync(new IdentityRole(Roles.Applicant));
+            if (!await roleManager.RoleExistsAsync(adminRole))
+                await roleManager.CreateAsync(new IdentityRole(adminRole));
+            if (!await roleManager.RoleExistsAsync(applicantRole))
+                await roleManager.CreateAsync(new IdentityRole(applicantRole));
         }
     }
 }

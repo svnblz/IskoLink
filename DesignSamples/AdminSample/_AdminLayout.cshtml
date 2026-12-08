@@ -1,0 +1,79 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var userName = User.Identity?.Name ?? "Admin";
+    var shortName = userName.Split('@')[0];
+    var initials = shortName.Length >= 2 ? shortName.Substring(0, 2).ToUpper() : shortName.ToUpper();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - IskoLink Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="shell">
+
+        <!-- Sidebar -->
+        <aside class="side">
+            <a class="brand" asp-controller="Admin" asp-action="Dashboard">
+                <span class="mark" aria-hidden="true"></span>IskoLink
+            </a>
+
+            <a class="nav-item @(action == "Dashboard" ? "on" : "")" asp-controller="Admin" asp-action="Dashboard"
+               aria-current="@(action == "Dashboard" ? "page" : null)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Overview
+            </a>
+            <a class="nav-item @(action == "Applicants" ? "on" : "")" asp-controller="Admin" asp-action="Applicants"
+               aria-current="@(action == "Applicants" ? "page" : null)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Applicants
+            </a>
+
+            <!-- Not built yet: point these to real actions when the pages exist -->
+            <a class="nav-item" href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg>Applications
+            </a>
+            <a class="nav-item" href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>Scholarships
+            </a>
+            <a class="nav-item" href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports
+            </a>
+            <a class="nav-item" href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings
+            </a>
+
+            <div class="help"><b>Need a hand?</b>Browse the guide for managing applicants and scholarships.</div>
+        </aside>
+
+        <!-- Main area -->
+        <div class="main">
+            <header class="top">
+                <form asp-controller="Admin" asp-action="Applicants" method="get" role="search">
+                    <label class="vh" for="q">Search applicants</label>
+                    <input id="q" name="q" class="search" type="search"
+                           placeholder="Search applicants by email" value="@ViewData["Query"]" />
+                </form>
+
+                <div class="me">
+                    <div class="who">@shortName<span>Administrator</span></div>
+                    <div class="av" aria-hidden="true">@initials</div>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="lo">Logout</button>
+                    </form>
+                </div>
+            </header>
+
+            <main class="content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

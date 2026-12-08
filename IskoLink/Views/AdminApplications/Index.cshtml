@@ -1,0 +1,89 @@
+@model IEnumerable<IskoLink.Models.Application>
+@{
+    ViewData["Title"] = "Applications";
+    var status = ViewBag.Status as string;
+    var scholarshipId = ViewBag.ScholarshipId as int?;
+    var scholarships = ViewBag.Scholarships as List<IskoLink.Models.Scholarship> ?? new();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1 text-maroon fw-bold">Applications</h1>
+        <p class="small-muted mb-0">Review applicant information, documents, and decide on applications.</p>
+    </div>
+</div>
+
+<div class="panel mb-3">
+    <div class="panel-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    <option value="Pending" selected="@(status == "Pending")">Pending</option>
+                    <option value="Approved" selected="@(status == "Approved")">Approved</option>
+                    <option value="Rejected" selected="@(status == "Rejected")">Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">Scholarship</label>
+                <select name="scholarshipId" class="form-select">
+                    <option value="">All scholarships</option>
+                    @foreach (var s in scholarships)
+                    {
+                        <option value="@s.ScholarshipId" selected="@(scholarshipId == s.ScholarshipId)">@s.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-maroon">Filter</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2>Submitted Applications</h2>
+        <span class="small-muted">@Model.Count() result(s)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Applicant</th>
+                    <th>Scholarship</th>
+                    <th>Submitted</th>
+                    <th>Documents</th>
+                    <th>Status</th>
+                    <th style="width:120px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="6" class="empty-state">No applications found.</td></tr>
+            }
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="fw-semibold">@a.Applicant?.FirstName @a.Applicant?.LastName</div>
+                        <div class="small text-muted">@a.Applicant?.Email</div>
+                    </td>
+                    <td>@a.Scholarship?.Name</td>
+                    <td>@a.DateSubmitted.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</td>
+                    <td>@a.Documents.Count</td>
+                    <td>
+                        <span class="badge-status @(a.Status == "Approved" ? "badge-approved" : a.Status == "Rejected" ? "badge-rejected" : "badge-pending")">@a.Status</span>
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@a.ApplicationId" class="btn btn-sm btn-maroon">Review</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

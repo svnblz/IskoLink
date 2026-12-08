@@ -3,15 +3,6 @@
     ViewData["Title"] = "Review Application";
 }
 
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger">@TempData["Error"]</div>
-}
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success">@TempData["Success"]</div>
-}
-
 <div class="mb-3">
     <a asp-action="Index" class="text-maroon text-decoration-none">&larr; Back to Applications</a>
 </div>
@@ -49,20 +40,14 @@
         <div class="panel">
             <div class="panel-header"><h2>Update Status</h2></div>
             <div class="panel-body">
-
                 <form asp-action="UpdateStatus" method="post">
                     @Html.AntiForgeryToken()
-                     
                     <input type="hidden" name="id" value="@Model.ApplicationId" />
 
                     <div class="mb-3">
                         <label class="form-label">Decision</label>
-                      
-                        <select name="status" class="form-select" required>
-                            @if (Model.Status == "Pending")
-                            {
-                                <option value="" selected disabled>Select a decision...</option>
-                            }
+                        <select name="status" class="form-select">
+                            <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
                             <option value="Approved" selected="@(Model.Status == "Approved")">Approved</option>
                             <option value="Rejected" selected="@(Model.Status == "Rejected")">Rejected</option>
                         </select>
@@ -95,9 +80,8 @@
                         <div class="detail-value">@(Model.Scholarship?.Deadline?.ToString("MMMM dd, yyyy") ?? "No deadline")</div>
                     </div>
                     <div class="col-sm-6">
-                        @* CHANGED: this is the total, and null means the sponsor tracks the slots *@
-                        <div class="detail-label">Total Slots</div>
-                        <div class="detail-value">@(Model.Scholarship?.TotalSlots?.ToString() ?? "Not tracked")</div>
+                        <div class="detail-label">Available Slots</div>
+                        <div class="detail-value">@(Model.Scholarship?.TotalSlots?.ToString() ?? "Unlimited")</div>
                     </div>
                 </div>
             </div>

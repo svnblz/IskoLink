@@ -1,0 +1,150 @@
+@model IskoLink.Models.Application
+@{
+    ViewData["Title"] = "Review Application";
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-maroon text-decoration-none">&larr; Back to Applications</a>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1 text-maroon fw-bold">Application Review</h1>
+        <p class="small-muted mb-0">@Model.Scholarship?.Name</p>
+    </div>
+    <span class="badge-status fs-6 @(Model.Status == "Approved" ? "badge-approved" : Model.Status == "Rejected" ? "badge-rejected" : "badge-pending")">@Model.Status</span>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="panel mb-3">
+            <div class="panel-header"><h2>Applicant Information</h2></div>
+            <div class="panel-body">
+                <div class="detail-label">Full Name</div>
+                <div class="detail-value">@Model.Applicant?.FirstName @Model.Applicant?.LastName</div>
+
+                <div class="detail-label">Email</div>
+                <div class="detail-value">@Model.Applicant?.Email</div>
+
+                <div class="detail-label">Student Number</div>
+                <div class="detail-value">@(string.IsNullOrWhiteSpace(Model.Applicant?.StudentNumber) ? "—" : Model.Applicant.StudentNumber)</div>
+
+                <div class="detail-label">Date Submitted</div>
+                <div class="detail-value">@Model.DateSubmitted.ToLocalTime().ToString("MMMM dd, yyyy hh:mm tt")</div>
+
+                <div class="detail-label">Reviewed At</div>
+                <div class="detail-value">@(Model.ReviewedAt?.ToLocalTime().ToString("MMMM dd, yyyy hh:mm tt") ?? "Not reviewed yet")</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header"><h2>Update Status</h2></div>
+            <div class="panel-body">
+
+                <form asp-action="UpdateStatus" method="post">
+                    @Html.AntiForgeryToken()
+                     
+                    <input type="hidden" name="id" value="@Model.ApplicationId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Decision</label>
+                      
+                        <select name="status" class="form-select" required>
+                            @if (Model.Status == "Pending")
+                            {
+                                <option value="" selected disabled>Select a decision...</option>
+                            }
+                            <option value="Approved" selected="@(Model.Status == "Approved")">Approved</option>
+                            <option value="Rejected" selected="@(Model.Status == "Rejected")">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Admin Remarks (optional)</label>
+                        <textarea name="adminRemarks" class="form-control" rows="4" placeholder="Add a note for this decision...">@Model.AdminRemarks</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-maroon">Save Decision</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="panel mb-3">
+            <div class="panel-header"><h2>Scholarship</h2></div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="detail-label">Scholarship</div>
+                        <div class="detail-value">@Model.Scholarship?.Name</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="detail-label">Provider</div>
+                        <div class="detail-value">@Model.Scholarship?.Provider</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="detail-label">Deadline</div>
+                        <div class="detail-value">@(Model.Scholarship?.Deadline?.ToString("MMMM dd, yyyy") ?? "No deadline")</div>
+                    </div>
+                    <div class="col-sm-6">
+                        @* CHANGED: this is the total, and null means the sponsor tracks the slots *@
+                        <div class="detail-label">Total Slots</div>
+                        <div class="detail-value">@(Model.Scholarship?.TotalSlots?.ToString() ?? "Not tracked")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Submitted Documents</h2>
+                <span class="small-muted">@Model.Documents.Count file(s)</span>
+            </div>
+            <div class="panel-body">
+                @if (Model.Documents.Any())
+                {
+                    <div class="doc-list">
+                        @foreach (var doc in Model.Documents.OrderBy(d => d.Requirement?.Name))
+                        {
+                            <div class="doc-item">
+                                <div>
+                                    <div class="fw-semibold">@doc.Requirement?.Name</div>
+                                    <div class="small text-muted">@doc.FileName &middot; Uploaded @doc.UploadedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
+                                </div>
+                                <a class="btn btn-sm btn-outline-maroon" asp-action="DownloadDocument" asp-route-id="@doc.DocumentId">Download</a>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-muted">No documents uploaded for this application.</div>
+                }
+
+                @{
+                    var submittedReqIds = Model.Documents.Select(d => d.RequirementId).ToHashSet();
+                    var missing = Model.Scholarship?.Requirements.Where(r => !submittedReqIds.Contains(r.RequirementId)).ToList() ?? new List<IskoLink.Models.ScholarshipRequirement>();
+                }
+                @if (missing.Any())
+                {
+                    <hr />
+                    <div class="detail-label mb-2">Missing Requirements</div>
+                    <ul class="mb-0 text-muted">
+                        @foreach (var m in missing)
+                        {
+                            <li>@m.Name</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

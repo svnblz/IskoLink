@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IskoLink.Controllers
 {
-    [Authorize(Roles = "Applicant")]
+    [Authorize(Roles = Roles.Applicant)]
     [Route("applicant/applications")]
     public class ApplicantApplicationsController : Controller
     {

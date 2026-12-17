@@ -1,0 +1,109 @@
+@model List<Scholarship>
+@{
+    ViewData["Title"] = "Browse scholarships";
+    var groups = new[] {
+        ("Government", "National agencies and public education programs"),
+        ("PUP (Institutional)", "University grants for PUP students"),
+        ("Corporate and private foundations", "Scholarships funded by companies and foundations"),
+        ("Local government and community", "City and barangay education assistance"),
+        ("Other scholarships", "Additional opportunities from participating providers.")
+    };
+    int Group(Scholarship s)
+    {
+        var text = (s.Provider + " " + s.Category).ToLowerInvariant();
+        bool Has(params string[] words) => words.Any(text.Contains);
+        if (Has("lgu","local government","barangay","city","community","municipal")) return 3;
+        if (Has("pup","institutional","polytechnic university of the philippines","university scholarship")) return 1;
+        if (Has("private","foundation","corporate","company")) return 2;
+        if (Has("government","dost","ched","department of","national")) return 0;
+        return Has("sponsor") ? 2 : 4;
+    }
+    var listings = Model.ToLookup(Group);
+}
+<div class="browse-intro">
+    <div>
+        <small class="eyebrow">Scholarship directory</small>
+        <h1>Browse scholarships</h1>
+        <p class="hover-copy">Hover over a category to see its scholarships, benefits and deadlines.</p>
+        <p class="tap-copy">Select a category to see its scholarships, benefits and deadlines.</p>
+    </div>
+    <div id="directory" data-owner="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">
+        <label><input aria-label="Search scholarships" type="search" placeholder="Search scholarships"></label>
+        @if (User.IsInRole(Roles.Applicant))
+        {
+            <label><input type="checkbox" checked="@(Context.Request.Query["saved"] == "true")"> Saved only</label>
+        }
+        <output aria-live="polite"></output>
+    </div>
+</div>
+<script defer src="~/js/directory.js" asp-append-version="true"></script>
+<div class="category-grid">
+@for (int i = 0; i < groups.Length; i++)
+{
+    if (i == 4 && !listings[i].Any()) continue;
+    var count = listings[i].Count();
+    <section class="directory">
+        <button type="button" class="category-card" aria-controls="programs-@i" aria-expanded="false">
+            <span class="program-count">@count @(count == 1 ? "scholarship" : "scholarships")</span>
+            <strong>@groups[i].Item1</strong>
+            <span>@groups[i].Item2</span>
+            <span class="explore-hint"><span class="hover-copy">Hover to explore</span><span class="tap-copy">Tap to explore</span><span aria-hidden="true">↗</span></span>
+        </button>
+        <section class="program-panel" id="programs-@i" aria-labelledby="category-@i" hidden>
+            <header>
+                <h2 id="category-@i">@groups[i].Item1</h2>
+                <button type="button" class="close-category"><span class="hover-copy">Move outside the box to return</span><span class="tap-copy">Back to categories</span></button>
+            </header>
+            <div class="program-rows">
+                @if (count == 0) { <p class="program-note">No open scholarships in this category yet.</p> }
+                @foreach (var s in listings[i])
+                {
+                    <article data-id="@s.ScholarshipId">
+                        <div><h3>@s.Name</h3><p>@s.Description</p></div>
+                        <div>
+                            <b>@s.Benefit</b><small>@s.Provider</small>
+                            @if (s.Requirements.Any())
+                            {
+                                <details><summary>Requirements</summary>
+                                    <ul>@foreach (var r in s.Requirements) { <li>@r.Name @r.Description</li> }</ul>
+                                </details>
+                            }
+                        </div>
+                        <div><small>Deadline</small><b>@(s.Deadline?.ToString("MMM d, yyyy") ?? "Rolling")</b></div>
+                        <div class="program-actions">
+                            @if (User.IsInRole(Roles.Applicant))
+                            {
+                                <a class="btn" asp-action="Explore" asp-route-mode="details" asp-route-id="@s.ScholarshipId">View details</a>
+                                <button type="button" class="link" data-save>Save scholarship</button>
+                            }
+                            else if (User.Identity?.IsAuthenticated != true)
+                            {
+                                <a class="btn" asp-action="Login" asp-route-returnUrl="@Url.Action("Scholarships", new { q = s.Name })">Log in to apply</a>
+                            }
+                            else
+                            {
+                                <a class="btn" asp-controller="AdminScholarships" asp-action="Details" asp-route-id="@s.ScholarshipId">View details</a>
+                            }
+                        </div>
+                    </article>
+                }
+                @if (count > 0 && (i == 1 || i == 3))
+                {
+                    <div class="program-note"><h3>Before you apply</h3>
+                        @(i == 1 ? "Confirm your academic standing and eligibility with the PUP scholarship office at Room W119, Main Campus." : "Check residency requirements and document deadlines with your city or barangay office.")
+                    </div>
+                }
+            </div>
+        </section>
+    </section>
+}
+</div>
+@if (User.IsInRole(Roles.Applicant))
+{
+    <div class="filters services">
+        <a asp-action="Explore" asp-route-mode="saved">Saved scholarships</a>
+        <a asp-action="Explore" asp-route-mode="recommended">Recommended for you</a>
+        <a asp-action="Explore" asp-route-mode="calendar">Deadline calendar</a>
+        <a asp-action="History">Application history</a>
+    </div>
+}

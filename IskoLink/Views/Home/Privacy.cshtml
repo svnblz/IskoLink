@@ -1,6 +1,15 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacy notice";
+    Layout = "_Student";
 }
-<h1>@ViewData["Title"]</h1>
-
-<p>Use this page to detail your site's privacy policy.</p>
+<section class="panel narrow">
+    <small class="eyebrow">IskoLink</small>
+    <h1>Privacy notice</h1>
+    <h2>Profile and applications</h2>
+    <p>IskoLink stores your account details, profile information, uploaded documents and scholarship applications. Administrators can review submitted applications and supporting documents. Withdrawing an application keeps its record and files in your history.</p>
+    <h2>Messages</h2>
+    <p>When you send a help request, the administrator inbox receives your email address, topic and message. Do not include your password.</p>
+    <h2>On this device</h2>
+    <p>Sign-in uses cookies. Your theme, saved scholarships and notification preferences use browser storage. Clearing site data can remove those preferences.</p>
+    <a asp-controller="Student" asp-action="Help">Contact the help center →</a>
+</section>

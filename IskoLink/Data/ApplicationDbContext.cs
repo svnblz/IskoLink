@@ -13,7 +13,7 @@ namespace IskoLink.Data
         {
         }
 
-        // Database tables
+        public DbSet<SupportMessage> SupportMessages { get; set; }
         public DbSet<Scholarship> Scholarships { get; set; }
 
         public DbSet<Application> Applications { get; set; }

@@ -1,0 +1,31 @@
+@model IskoLink.ViewModels.PasswordReset
+@{ ViewData["Title"] = Model == null ? "Forgot password" : "Reset password"; }
+<section class="panel recovery">
+    <small class="eyebrow">@ViewData["Title"]</small>
+    <div asp-validation-summary="All" role="alert"></div>
+    @if (ViewData["Sent"] is true)
+    {
+        <h1>Check your email</h1>
+        <p>If your address belongs to a student account, look for a password reset link. If it doesn’t arrive, contact the scholarship office.</p>
+    }
+    else if (Model == null)
+    {
+        <h1>Recover your account</h1>
+        <p>Use the email you registered with to request a password reset.</p>
+        <form asp-action="Recover" method="post">
+            <label>Email address<input type="email" name="email" required autocomplete="email"></label>
+            <button>Request reset link</button>
+        </form>
+    }
+    else
+    {
+        <h1>Choose a new password</h1>
+        <form asp-action="Reset" method="post">
+            <input asp-for="Id" type="hidden"><input asp-for="Code" type="hidden">
+            <label>New password<input asp-for="Password" autocomplete="new-password" required minlength="8"></label>
+            <label>Confirm password<input asp-for="ConfirmPassword" autocomplete="new-password" required></label>
+            <button>Reset password</button>
+        </form>
+    }
+    <a asp-action="Login">Back to login</a>
+</section>

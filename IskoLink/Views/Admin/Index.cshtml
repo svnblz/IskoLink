@@ -1,0 +1,163 @@
+@model IskoLink.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var total = Math.Max(Model.TotalApplications, 0);
+    double pct(int n) => total == 0 ? 0 : (n * 100.0 / total);
+    var rejected = Model.StatusCounts.GetValueOrDefault(ApplicationStatus.Rejected);
+    var statuses = new List<(string Label, int Count, string Color)> {
+        ("Pending", Model.PendingApplications, "pending"),
+        ("Approved", Model.ApprovedApplications, "approved"),
+        ("Rejected", rejected, "rejected")
+    };
+    foreach (var pair in Model.StatusCounts)
+    {
+        if (statuses.All(s => s.Label != pair.Key))
+            statuses.Add((pair.Key, pair.Value, "other"));
+    }
+    var peak = Math.Max(1, Model.Programs.FirstOrDefault()?.Submissions ?? 0);
+}
+
+<div class="admin-page dashboard">
+    <div class="admin-welcome">
+        <div>
+            <p class="admin-eyebrow">IskoLink Administration</p>
+            <h1 class="admin-title">Welcome back, Admin</h1>
+            <p class="admin-subtitle">Here is what's happening with scholarships and applications.</p>
+        </div>
+        <div class="admin-welcome-actions">
+            <a asp-controller="AdminScholarships" asp-action="Create" class="btn btn-maroon">+ New Scholarship</a>
+        </div>
+    </div>
+
+    <div class="metric-grid">
+        <div class="metric-card">
+            <div class="metric-top">
+                <div class="metric-icon mi-maroon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M7 12h10M9 17h6"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg>
+                </div>
+                <span class="metric-pill @(Model.ActiveScholarships > 0 ? "pill-good" : "pill-muted")">@Model.ActiveScholarships active</span>
+            </div>
+            <div class="metric-label">Total Scholarships</div>
+            <div class="metric-value">@Model.TotalScholarships</div>
+            <div class="metric-foot">Listings created in the system</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <div class="metric-icon mi-rose" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17" r="1"/></svg>
+                </div>
+                <span class="metric-pill pill-warn">@Model.PendingApplications pending</span>
+            </div>
+            <div class="metric-label">Total Applications</div>
+            <div class="metric-value">@Model.TotalApplications</div>
+            <div class="metric-foot">Submitted by applicants</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <div class="metric-icon mi-green" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7 10.5 16.5 4 10"/><circle cx="12" cy="12" r="9"/></svg>
+                </div>
+                <span class="metric-pill pill-good">Approved</span>
+            </div>
+            <div class="metric-label">Approved</div>
+            <div class="metric-value">@Model.ApprovedApplications</div>
+            <div class="metric-foot">@pct(Model.ApprovedApplications).ToString("0.#")% of submissions</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <div class="metric-icon mi-blush" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <span class="metric-pill pill-muted">Capacity</span>
+            </div>
+            <div class="metric-label">Open Slots</div>
+            <div class="metric-value">@Model.OpenSlots.ToString("N0")</div>
+            <div class="metric-foot">Across active scholarships</div>
+        </div>
+    </div>
+
+    <div class="summary-charts">
+        <section class="summary-box">
+            <h2>Applications overview</h2>
+            <p>@total submissions · @(Model.ApprovedApplications + rejected) decisions made</p>
+            <div class="status-track" aria-hidden="true">
+                @foreach (var status in statuses.Where(x => x.Count > 0))
+                {
+                    <span class="@status.Color" style="flex:@status.Count"></span>
+                }
+            </div>
+            <div class="status-summary">
+                @foreach (var status in statuses)
+                {
+                    <a class="@status.Color" asp-controller="AdminApplications" asp-action="Index" asp-route-status="@status.Label">
+                        <span>@(status.Label == ApplicationStatus.Cancelled ? "Withdrawn" : status.Label)</span>
+                        <strong>@status.Count</strong> @pct(status.Count).ToString("0.#")%
+                    </a>
+                }
+            </div>
+            <a class="oldest" asp-controller="AdminApplications" asp-action="Index" asp-route-status="Pending">
+                Oldest pending submission <b>@(Model.OldestPending?.ToLocalTime().ToString("d MMM · h:mm tt") ?? "None")</b>
+            </a>
+        </section>
+        <section class="summary-box">
+            <h2>Applications by scholarship</h2>
+            <p>Total submissions per program</p>
+            <div class="program-list">
+                @if (!Model.Programs.Any()) { <p>No scholarships created yet.</p> }
+                @foreach (var program in Model.Programs)
+                {
+                    <a asp-controller="AdminApplications" asp-action="Index" asp-route-scholarshipId="@program.Id">
+                        <span>@program.Name</span>
+                        <progress aria-label="@program.Name" value="@program.Submissions" max="@peak"></progress>
+                        <b>@program.Submissions</b>
+                    </a>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Recent applications</h2>
+                <div class="small-muted mt-1">@Model.RecentApplications.Count submissions · Newest first</div>
+            </div>
+            <a asp-controller="AdminApplications" asp-action="Index" class="btn btn-sm btn-outline-maroon">View all</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Scholarship</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                        <th style="width:110px;">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (!Model.RecentApplications.Any())
+                {
+                    <tr><td colspan="5" class="empty-state">No applications submitted yet.</td></tr>
+                }
+                @foreach (var a in Model.RecentApplications)
+                {
+                    <tr>
+                        <td class="fw-semibold">@(string.IsNullOrWhiteSpace(a.ApplicantName) ? "Unknown" : a.ApplicantName)</td>
+                        <td>@a.ScholarshipName</td>
+                        <td>@a.DateSubmitted.ToLocalTime().ToString("d MMM yyyy")</td>
+                        <td>
+                            <span class="badge-status @(a.Status == "Approved" ? "badge-approved" : a.Status == "Rejected" ? "badge-rejected" : a.Status == "Pending" ? "badge-pending" : "badge-other")">@(a.Status == ApplicationStatus.Cancelled ? "Withdrawn" : a.Status)</span>
+                        </td>
+                        <td>
+                            <a asp-controller="AdminApplications" asp-action="Details" asp-route-id="@a.ApplicationId" class="review-link">View ↗</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,13 @@
+@model List<Application>
+@{ ViewData["Title"] = "Application history"; }
+<partial name="_ServiceNav" />
+<section class="service-list">
+    @if (!Model.Any()) { <p class="panel">No submitted applications yet.</p> }
+    @foreach (var app in Model)
+    {
+        <a class="panel row" asp-action="Timeline" asp-route-id="@app.ApplicationId">
+            <span>@app.Scholarship.Name<small>Submitted @app.DateSubmitted.ToString("d MMM yyyy") · @app.AdminRemarks</small></span>
+            <span>@(app.Status == ApplicationStatus.Cancelled ? "Withdrawn" : app.Status) →</span>
+        </a>
+    }
+</section>

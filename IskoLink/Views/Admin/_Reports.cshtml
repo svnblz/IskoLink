@@ -1,0 +1,55 @@
+@model List<Application>
+@{
+    var programs = (List<Scholarship>)ViewBag.Programs;
+    var pending = Model.Where(a => a.Status == ApplicationStatus.Pending).ToList();
+    var returned = pending.Where(a => a.ReviewedAt != null && !string.IsNullOrWhiteSpace(a.AdminRemarks)
+        && !a.Documents.Any(d => d.UploadedAt > a.ReviewedAt)).ToList();
+    var upcoming = programs.Where(s => s.IsActive && s.Deadline >= DateTime.UtcNow).ToList();
+}
+<details>
+    <summary>Upcoming deadlines <b>@upcoming.Count · Open report →</b></summary>
+    @foreach (var s in upcoming)
+    {
+        <p><a asp-controller="AdminScholarships" asp-action="Details" asp-route-id="@s.ScholarshipId">@s.Name</a> @s.Deadline?.ToString("d MMM yyyy")</p>
+    }
+    @if (!upcoming.Any()) { <p>No upcoming deadlines.</p> }
+</details>
+@foreach (var entry in new[]{("Awaiting review",pending),("Returned documents",returned)})
+{
+    <details open="@(entry.Item2 == returned)">
+        <summary id="@(entry.Item2 == returned ? "returned" : "pending")">@entry.Item1 <b>@entry.Item2.Count · Open report →</b></summary>
+        @if (!entry.Item2.Any()) { <p>No outstanding applications.</p> }
+        @foreach (var a in entry.Item2)
+        {
+            <p><a asp-controller="AdminApplications" asp-action="Details" asp-route-id="@a.ApplicationId">@a.Applicant.FirstName @a.Applicant.LastName · @a.Scholarship.Name →</a> @a.AdminRemarks</p>
+        }
+    </details>
+}
+<details>
+    <summary>Monthly trends <b>Open report →</b></summary>
+    @if (!Model.Any()) { <p>No submissions yet.</p> }
+    @foreach (var month in Model.GroupBy(a => new DateTime(a.DateSubmitted.Year,a.DateSubmitted.Month,1)).OrderByDescending(g => g.Key))
+    {
+        <p>@month.Key.ToString("MMMM yyyy") · @month.Count() submitted · @month.Count(a => a.Status == ApplicationStatus.Approved) approved</p>
+        <progress value="@month.Count()" max="@Model.Count"></progress>
+    }
+</details>
+<details>
+    <summary>Slot utilization <b>Open report →</b></summary>
+    @foreach (var s in programs)
+    {
+        <p><a asp-controller="AdminApplications" asp-action="Index" asp-route-scholarshipId="@s.ScholarshipId">@s.Name</a>
+            @Model.Count(a => a.ScholarshipId == s.ScholarshipId && a.Status == ApplicationStatus.Approved) / @(s.TotalSlots?.ToString() ?? "Unlimited")</p>
+    }
+</details>
+<details>
+    <summary>Export preview</summary>
+    <div class="table-responsive">
+        <table class="table"><thead><tr><th>Student</th><th>Scholarship</th><th>Submitted</th><th>Status</th></tr></thead>
+        <tbody>@foreach (var a in Model)
+        {
+            <tr><td>@a.Applicant.FirstName @a.Applicant.LastName</td><td>@a.Scholarship.Name</td><td>@a.DateSubmitted.ToString("d MMM yyyy")</td><td>@a.Status</td></tr>
+        }</tbody></table>
+    </div>
+    <button onclick="window.print()">Print or save PDF</button>
+</details>

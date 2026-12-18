@@ -17,6 +17,10 @@ namespace IskoLink.Models
         [MaxLength(20)]
         public string? StudentNumber { get; set; }
 
+        public string? StudentProfile { get; set; }
+        public byte[]? Portrait { get; set; }
+        public DateTime? NotificationsReadAt { get; set; }
+
         public ICollection<Application> Applications { get; set; }
             = new List<Application>();
 

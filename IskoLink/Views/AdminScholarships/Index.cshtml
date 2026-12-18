@@ -56,7 +56,7 @@
                             <span class="text-muted">Unlimited</span>
                         }
                     </td>
-                    <td>@item.Applications.Count</td>
+                    <td>@item.Applications.Count(a => a.Status != ApplicationStatus.Draft)</td>
                     <td>
                         @if (item.IsActive)
                         {
@@ -71,7 +71,7 @@
                         <div class="d-flex flex-wrap gap-1">
                             <a asp-action="Details" asp-route-id="@item.ScholarshipId" class="btn btn-sm btn-outline-maroon">View</a>
                             <a asp-action="Edit" asp-route-id="@item.ScholarshipId" class="btn btn-sm btn-outline-secondary">Edit</a>
-                            <form asp-action="ToggleActive" asp-route-id="@item.ScholarshipId" method="post" class="d-inline">
+                            <form data-confirm="@(item.IsActive ? "Close" : "Reopen") @item.Name?" asp-action="ToggleActive" asp-route-id="@item.ScholarshipId" method="post" class="d-inline">
                                 @Html.AntiForgeryToken()
                                 <button type="submit" class="btn btn-sm @(item.IsActive ? "btn-outline-danger" : "btn-outline-success")">
                                     @(item.IsActive ? "Close" : "Activate")

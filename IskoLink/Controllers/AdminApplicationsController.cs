@@ -20,7 +20,7 @@ namespace IskoLink.Controllers
 
         public async Task<IActionResult> Index(string? status, int? scholarshipId)
         {
-            var query = _context.Applications
+            var query = _context.Applications.Where(a => a.Status != ApplicationStatus.Draft)
                 .Include(a => a.Applicant)
                 .Include(a => a.Scholarship)
                 .Include(a => a.Documents)
@@ -45,7 +45,7 @@ namespace IskoLink.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
-            var application = await _context.Applications
+            var application = await _context.Applications.Where(a => a.Status != ApplicationStatus.Draft)
                 .Include(a => a.Applicant)
                 .Include(a => a.Scholarship)
                 .ThenInclude(s => s.Requirements)
@@ -67,7 +67,7 @@ namespace IskoLink.Controllers
                 return RedirectToAction(nameof(Details), new { id });
             }
 
-            var application = await _context.Applications
+            var application = await _context.Applications.Where(a => a.Status != ApplicationStatus.Draft)
                 .Include(a => a.Scholarship)
                 .FirstOrDefaultAsync(a => a.ApplicationId == id);
             if (application == null) return NotFound();
@@ -75,7 +75,7 @@ namespace IskoLink.Controllers
             // Prevent approving beyond available slots (count approved excluding this one).
             if (status == "Approved" && application.Scholarship.TotalSlots.HasValue)
             {
-                var approvedCount = await _context.Applications
+                var approvedCount = await _context.Applications.Where(a => a.Status != ApplicationStatus.Draft)
                     .CountAsync(a => a.ScholarshipId == application.ScholarshipId && a.Status == "Approved" && a.ApplicationId != id);
                 if (approvedCount >= application.Scholarship.TotalSlots.Value)
                 {
@@ -84,11 +84,17 @@ namespace IskoLink.Controllers
                 }
             }
 
-            application.Status = status;
-            application.AdminRemarks = string.IsNullOrWhiteSpace(adminRemarks) ? null : adminRemarks.Trim();
-            application.ReviewedAt = DateTime.UtcNow;
-            await _context.SaveChangesAsync();
-
+            var remarks = string.IsNullOrWhiteSpace(adminRemarks) ? null : adminRemarks.Trim();
+            var changed = await _context.Applications
+                .Where(a => a.ApplicationId == id && a.Status != ApplicationStatus.Cancelled && a.Status != ApplicationStatus.Draft)
+                .ExecuteUpdateAsync(q => q.SetProperty(a => a.Status, status)
+                    .SetProperty(a => a.AdminRemarks, remarks)
+                    .SetProperty(a => a.ReviewedAt, DateTime.UtcNow));
+            if (changed == 0)
+            {
+                TempData["Error"] = "This application is no longer available for review.";
+                return RedirectToAction(nameof(Index));
+            }
             TempData["Success"] = $"Application marked as {status}.";
             return RedirectToAction(nameof(Details), new { id });
         }
@@ -98,7 +104,7 @@ namespace IskoLink.Controllers
         {
             var doc = await _context.ApplicationDocuments
                 .Include(d => d.Application)
-                .FirstOrDefaultAsync(d => d.DocumentId == id);
+                .FirstOrDefaultAsync(d => d.DocumentId == id && d.Application.Status != ApplicationStatus.Draft);
             if (doc == null) return NotFound();
 
             // FilePath is stored as a relative path like /uploads/...

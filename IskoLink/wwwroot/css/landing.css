@@ -1,0 +1,120 @@
+*{box-sizing:border-box}
+body{margin:0 auto 2.7vw;width:min(89%,1708px);background:#fff9f2;color:#381523;font:400 clamp(14px,.94vw,18px)/1.5 "Plus Jakarta Sans",sans-serif}
+a{color:inherit;text-decoration:none}
+nav,.brand,.split,.steps,.tabs,.actions{display:flex;align-items:center;gap:1.2em}
+nav{min-height:min(5.84vw,112px);padding:1em 0;gap:2.2vw;flex-wrap:wrap}
+.brand{font-size:1.5em;font-weight:bold;gap:.45em;color:#70132c}
+.brand span{width:2em;aspect-ratio:1;background:url(../images/iskolink.png) center/239%}
+.account{margin-left:auto}
+button,.button{display:inline-block;border:none;background:#70132c;color:white;padding:.92em 1.9em;border-radius:3em;font:inherit;font-weight:bold;cursor:pointer}
+nav .account,.ghost{border:1px solid currentColor;border-radius:3em;padding:.75em 1.7em;background:transparent}
+nav [aria-current]{font-weight:700}
+.intro{background:linear-gradient(90deg,#3b0514e0,#47051a00 68%),url(../images/campus.png) center/cover;color:white;aspect-ratio:1708/740;padding:5.1%;border-radius:min(2.1vw,40px)}
+.intro small,.intro span{color:#ffdb83}
+small{font-size:.94em;font-weight:bold}
+.intro small:before{content:"";display:inline-block;vertical-align:middle;background:#ffdb83;width:3em;height:3px;margin-right:1em}
+h1,h2{font:500 min(4.79vw,92px)/1.035 Podkova,Georgia,serif;margin:0}
+h1{margin:.23em 0 .45em}
+h2{font-size:clamp(30px,2.61vw,50px)}
+.intro p{font-size:clamp(16px,1.3vw,25px);margin:0 0 2em}
+.gold{background:#ffdb83;color:#381523}
+#steps{margin:3.23vw 0 2vw}
+#steps small{color:#9c4556}
+#steps h2{margin:.22em 0 .72em}
+.steps{align-items:stretch}
+.steps a{flex:1;border-top:2px solid #d4bdb5;padding:1.3em 0;display:grid;grid-template-columns:auto 1fr auto;gap:.3em 1em}
+.steps b{background:#f5e9e0;color:#70132c;grid-row:span 2;align-self:start;border-radius:50%;padding:.8em}
+.steps strong{font-size:1.25em}
+.split{justify-content:space-between;flex-wrap:wrap}
+#featured,footer{padding:2.35% 2.8%;border-radius:min(1.8vw,34px)}
+#featured{background:#f5e9e0}
+.tabs{background:white;padding:5px;gap:0;border-radius:4em;width:54.6%}
+.tabs button{flex:1;padding:.92em 0;background:transparent;color:#381523}
+.tabs [aria-pressed=true]{background:#70132c;color:white}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1.3em;margin:1.75em 0}
+.cards:has(button:nth-child(2):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+#themeToggle{display:grid;place-items:center}
+nav #themeToggle img{filter:none}
+.cards button{background:white;color:#381523;text-align:left;min-height:min(13vw,248px);border-radius:1.3em;padding:1.4em;font-weight:400}
+.cards img{display:block;width:52px;height:44px;object-fit:contain}
+.cards strong{display:block;font-size:1.22em;margin:.8em 0}
+footer{margin-top:2.5vw;background:#70132c;color:white}
+footer .split+ .split{border-top:1px solid #ffffff50;margin-top:1.5em;padding-top:1.3em}
+dialog{background:#fff9f2;color:#381523;width:min(92%,620px);border:none;padding:2em;border-radius:24px}
+dialog::backdrop{background:#22061699}
+[data-theme=dark] :is(#featured,dialog){background:#242426;color:white}
+[data-theme=dark] .cards button{background:#303033;color:white}
+[data-theme=dark] .gold{color:#381523}
+@media(max-width:1050px){.tabs{width:100%}.cards{grid-template-columns:1fr 1fr}.steps a{display:block}.steps b{display:inline-block;margin-right:.5em}.steps span{display:block}}
+@media(max-width:740px){body{width:92%}nav{gap:.7em}nav .account{margin-left:0}.intro{padding:3em 6%;background-position:65% center}.intro p{max-width:22em}h1{font-size:9vw}.actions,.steps{flex-wrap:wrap}.steps a{flex:100%}.tabs{overflow:auto}.tabs button{min-width:max-content;padding:.7em}.cards{grid-template-columns:1fr}#featured,footer{padding:1.4em;border-radius:20px}.split>*{min-width:0}.brand{width:100%}#steps{margin:2em 0}}
+/* Keep the standalone landing composition within the viewport in either theme. */
+html{min-height:100%;overflow-x:clip;background:#fff9f2}
+body{min-height:100vh;min-height:100svh;margin:0 auto;padding-bottom:2.7vw;width:min(89%,1708px);overflow-x:clip}
+header#home{position:relative;isolation:isolate}
+header#home>nav{position:relative;z-index:2;max-width:83%;margin:0 auto;background:var(--cream,#fff9f2);color:var(--ink,#381523);border-radius:0 0 1.2em 1.2em}
+.intro{position:relative;z-index:1}
+[data-theme=dark] html{background:#121212}
+[data-theme=dark] body{background:#121212;color:#f5f5f5}
+[data-theme=dark] nav{background:#242426;color:#f5f5f5}
+[data-theme=dark] nav a:not(.button){color:#f5f5f5}
+[data-theme=dark] nav .brand{color:#ffdb83}
+[data-theme=dark] nav .account,.ghost{border-color:#757579}
+[data-theme=dark] nav #themeToggle{background:#303033;color:#d4af67;border:1px solid #757579}
+[data-theme=dark] nav #themeToggle img{filter:brightness(0) saturate(100%) invert(78%) sepia(23%) saturate(560%) hue-rotate(3deg) brightness(93%)}
+[data-theme=dark] #steps{color:#f5f5f5}
+[data-theme=dark] .steps a{border-color:#404044;color:#f5f5f5}
+[data-theme=dark] .steps small,[data-theme=dark] #steps>small{color:#d4af67}
+[data-theme=dark] #featured{background:#1c1c1e;color:#f5f5f5;border:1px solid #404044}
+[data-theme=dark] .tabs{background:#303033}
+[data-theme=dark] .tabs button{color:#f5f5f5}
+[data-theme=dark] .tabs [aria-pressed=true]{background:#8b1538;color:#f5f5f5}
+[data-theme=dark] .cards button{background:#242426;color:#f5f5f5;border:1px solid #404044}
+[data-theme=dark] .cards strong,[data-theme=dark] #featured h2{color:#f5f5f5}
+[data-theme=dark] #featured .button:not(.gold){background:#8b1538;color:#f5f5f5}
+[data-theme=dark] footer{background:#1c1c1e;color:#f5f5f5;border:1px solid #404044}
+[data-theme=dark] footer .gold{background:#d4af67;color:#301d24}
+[data-theme=dark] dialog{background:#242426;color:#f5f5f5;border:1px solid #404044}
+[data-theme=dark] dialog h2{color:#f5f5f5}
+[data-theme=dark] dialog a{color:#d4af67}
+@media(max-width:740px){body{width:92%;padding-bottom:1.2em}header#home>nav{max-width:100%}.intro{aspect-ratio:auto;min-height:480px}}
+
+/* Fully dark landing page surfaces */
+html:has(body > header#home){background:#fff9f2}
+html[data-theme=dark]:has(body > header#home),html[data-theme=dark]:has(body > header#home) body{background:#000!important;color:#f5f5f5}
+html[data-theme=dark]:has(body > header#home) body > header#home>nav,
+html[data-theme=dark]:has(body > header#home) #featured,
+html[data-theme=dark]:has(body > header#home) .cards button,
+html[data-theme=dark]:has(body > header#home) dialog{background-color:#000!important}
+html[data-theme=dark]:has(body > header#home) .tabs{background:#1c1c1e}
+html[data-theme=dark]:has(body > header#home) .tabs button:not([aria-pressed=true]){background:#1c1c1e;color:#f5f5f5}
+html[data-theme=dark]:has(body > header#home) :is(#steps,.cards button,#featured,footer,dialog){border-color:#404044}
+html[data-theme=dark]:has(body > header#home) footer{background:#000!important}
+html[data-theme=dark]:has(body > header#home) footer .gold{background:#d4af67;color:#121212}
+html[data-theme=dark]:has(body > header#home) .program-note{background:#1c1c1e;color:#f5f5f5}
+html[data-theme=dark]:has(body > header#home) .steps b{background:#242426;color:#d4af67}
+
+/* Landing navigation theme control */
+body>header#home>nav #themeToggle{
+    flex:0 0 48px;width:48px;height:48px;padding:0;margin-left:0;
+    display:grid;place-items:center;border:1px solid #ead7d9;border-radius:12px;
+    background:transparent;color:#381523;box-shadow:none
+}
+body>header#home>nav #themeToggle:hover,
+body>header#home>nav #themeToggle:focus-visible{background:#f3e6d5;outline:2px solid #800020;outline-offset:2px}
+body>header#home>nav #themeToggle img{display:block;width:20px;height:20px;object-fit:contain;filter:none}
+[data-theme=dark] body>header#home>nav #themeToggle{background:#000;color:#d4af67;border-color:#757579}
+[data-theme=dark] body>header#home>nav #themeToggle:hover,
+[data-theme=dark] body>header#home>nav #themeToggle:focus-visible{background:#242426;outline-color:#d4af67}
+[data-theme=dark] body>header#home>nav #themeToggle img{filter:brightness(0) saturate(100%) invert(78%) sepia(23%) saturate(560%) hue-rotate(3deg) brightness(93%)}
+
+/* Keep theme control independent of the shared landing button treatment. */
+body>header#home>nav button#themeToggle{
+    appearance:none;-webkit-appearance:none;flex:0 0 48px;width:48px;height:48px;
+    min-width:48px;min-height:48px;padding:0;margin:0;
+    display:grid;place-items:center;border:1px solid #ead7d9;border-radius:12px;
+    background:transparent!important;color:#381523;box-shadow:none;filter:none;
+}
+body>header#home>nav button#themeToggle:hover{background:#f3e6d5!important}
+body>header#home>nav button#themeToggle img{width:20px;height:20px}
+[data-theme=dark] body>header#home>nav button#themeToggle{background:#000!important;border-color:#757579;color:#d4af67}
+[data-theme=dark] body>header#home>nav button#themeToggle:hover{background:#242426!important;border-color:#d4af67}

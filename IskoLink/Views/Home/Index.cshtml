@@ -1,30 +1,171 @@
 @{
-    ViewData["Title"] = "IskoLink";
+    Layout = null;
+    ViewData["Title"] = "Home Page";
 }
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IskoLink | Find a scholarship</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Podkova:wght@500&amp;family=Plus+Jakarta+Sans:wght@300;400;700&amp;display=swap">
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true">
+    <partial name="_Appearance" />
+</head>
+<body>
+    <header id="home">
+        <nav aria-label="Main">
+            <a href="#home" class="brand"><span></span>IskoLink</a>
+            <a href="#home" aria-current="page">Home</a>
+            <a asp-controller="Student" asp-action="Scholarships">Scholarships</a>
+            <a asp-controller="Student" asp-action="Help">Help</a>
 
-<div class="page-hero">
-    <p class="mb-1" style="opacity:.85; font-size:.9rem;">Welcome to</p>
-    <h1 class="display-5 fw-bold mb-2">IskoLink</h1>
-    <p class="mb-0" style="max-width: 720px;">A scholarship management portal connecting students with opportunities. Administrators can manage listings and review applications in one place.</p>
-</div>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                @if (User.IsInRole(Roles.Admin))
+                {
+                    <a class="account" asp-controller="Admin" asp-action="Index">Dashboard</a>
+                }
 
-<div class="row g-3">
-    <div class="col-md-6">
-        <div class="panel h-100">
-            <div class="panel-body">
-                <h2 class="h5 text-maroon fw-bold">For Administrators</h2>
-                <p class="small-muted">Sign in to create scholarship listings, review submitted applications, check documents, and manage slots and deadlines.</p>
-                <a asp-controller="Account" asp-action="Login" class="btn btn-maroon">Admin Login</a>
+                @if (User.IsInRole(Roles.Applicant))
+                {
+                    <a class="account" asp-controller="Student" asp-action="Home">Student home</a>
+                    <a asp-controller="Student" asp-action="Profile">Student account</a>
+                }
+
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button>Log out</button>
+                </form>
+            }
+            else
+            {
+                <a class="account" asp-controller="Account" asp-action="Login">Admin</a>
+                <a asp-controller="Student" asp-action="Login">Log in</a>
+                <a class="button" asp-controller="Student" asp-action="Register">Create account</a>
+            }
+
+            <button type="button" id="themeToggle" aria-label="Change theme">
+                <img src="~/images/student-imgMoon.svg" alt="">
+            </button>
+        </nav>
+
+        <div class="intro">
+            <small>PUP &nbsp; / &nbsp; SCHOLARSHIP PORTAL</small>
+            <h1>Iskolar ng Bayan,<br>your next chapter<br><span>starts here.</span></h1>
+            <p>Find scholarships, check eligibility and track your applications.</p>
+            <div class="actions">
+                <a class="button gold" asp-controller="Student" asp-action="Scholarships">Explore scholarships →</a>
+                <a class="button ghost" href="#steps">How it works ↓</a>
             </div>
         </div>
-    </div>
-    <div class="col-md-6">
-        <div class="panel h-100">
-            <div class="panel-body">
-                <h2 class="h5 text-maroon fw-bold">For Applicants</h2>
-                <p class="small-muted">Applicant-facing UI is not included in this build. The backend endpoints for browsing scholarships, applying, uploading documents, and managing your account are available for integration.</p>
-                <span class="badge-status badge-pending">Backend ready</span>
+    </header>
+
+    <main>
+        @foreach (var key in new[] { "Success", "Error" })
+        {
+            if (TempData[key] is string message)
+            {
+                <p role="status">@message</p>
+            }
+        }
+
+        <section id="steps">
+            <small>HOW IT WORKS</small>
+            <h2>Three steps to apply</h2>
+            <div class="steps">
+                <a asp-controller="Student" asp-action="Scholarships">
+                    <b>01</b><strong>Find a scholarship</strong> →
+                    <span>Compare eligibility, benefits and deadlines.</span>
+                </a>
+                <a asp-controller="@(User.IsInRole(Roles.Admin) ? "Admin" : "Student")"
+                   asp-action="@(User.IsInRole(Roles.Admin) ? "Index" : User.Identity?.IsAuthenticated == true ? "Profile" : "Register")">
+                    <b>02</b><strong>Create your account</strong> →
+                    <span>Complete your profile and upload documents.</span>
+                </a>
+                <a asp-controller="@(User.IsInRole(Roles.Admin) ? "AdminApplications" : "Student")"
+                   asp-action="@(User.IsInRole(Roles.Admin) ? "Index" : "Applications")">
+                    <b>03</b><strong>Track your application</strong> →
+                    <span>Log in for updates and next steps.</span>
+                </a>
             </div>
+        </section>
+
+        <section id="featured">
+            <div class="split">
+                <h2>Featured scholarships</h2>
+                <div class="tabs">
+                    @foreach (var group in new[] { "PUP", "DOST-SEI", "Government", "Private", "Local" })
+                    {
+                        <button aria-pressed="@(group == "PUP" ? "true" : "false")">@group</button>
+                    }
+                </div>
+            </div>
+
+            <div class="cards">
+                <button><img src="~/images/pup.png" alt=""><strong>Entrance Scholarship</strong><span>For incoming first-year students who passed the PUPCET and meet the category requirements.</span></button>
+                <button><img src="~/images/pup.png" alt=""><strong>Resident Scholarship</strong><span>For current students with high grades, including President's Listers.</span></button>
+                <button><img src="~/images/pup.png" alt=""><strong>Special Grants</strong><span>Explore government and private scholarships funded by PUP partners.</span></button>
+                <button><img src="~/images/pup.png" alt=""><strong>Student Assistantship</strong><span>Get financial support through the university's assistantship program.</span></button>
+            </div>
+
+            <div class="cards" hidden>
+                <button><img src="~/images/dost.png" alt=""><strong>Undergraduate Scholarship</strong><span>For Grade 12 students and graduates who have not started college. Listed 2027 benefits include up to ₱40,000 per year for school fees and an ₱8,000 monthly living allowance.</span></button>
+                <button><img src="~/images/dost.png" alt=""><strong>Junior Level Science Scholarship</strong><span>For students entering their third year in priority science and technology courses. Check the current DOST-SEI course list and eligibility requirements before applying.</span></button>
+            </div>
+
+            <div class="cards" hidden>
+                <button><strong>CHED Merit Scholarship Program</strong><span>For high-performing students enrolled in CHED priority programs.</span></button>
+                <button><strong>GSIS Educational Subsidy Program</strong><span>Educational support for dependents of active GSIS members.</span></button>
+                <button><strong>DSWD Educational Assistance (AICS)</strong><span>For students facing financial hardship during a crisis.</span></button>
+                <button><strong>PVAO Educational Benefit</strong><span>Education assistance for dependents of Filipino veterans.</span></button>
+            </div>
+
+            <div class="cards" hidden>
+                <button><strong>Megaworld Foundation Scholarship</strong><span>For students in business, engineering or information technology.</span></button>
+                <button><strong>Metrobank Foundation College Scholarship</strong><span>Tuition support, a living allowance and leadership training.</span></button>
+                <button><strong>Gokongwei Brothers Foundation Scholarship</strong><span>For incoming third-year students with leadership and community experience.</span></button>
+                <button><strong>Aboitiz Foundation College Grant</strong><span>For students from low-income households in communities served by Aboitiz.</span></button>
+            </div>
+
+            <div class="cards" hidden>
+                <button><strong>City Government Tertiary Scholarship</strong><span>For city residents pursuing a college degree. Check the residency and academic requirements with your city scholarship office.</span></button>
+                <button><strong>Iskolar ng Barangay Grant</strong><span>Community-funded support for barangay residents. Ask your barangay council about the interview and required documents.</span></button>
+            </div>
+
+            <div class="split">
+                <p id="note">PUP allows one scholarship or financial assistance award at a time. Confirm requirements at Room W119, Main Campus.</p>
+                <a class="button" asp-controller="Student" asp-action="Scholarships">View directory →</a>
+            </div>
+        </section>
+
+        <dialog>
+            <h2></h2>
+            <p></p>
+            <form method="dialog" class="split">
+                <button>Close</button>
+                <a asp-controller="Student" asp-action="Scholarships">Check open scholarships →</a>
+            </form>
+        </dialog>
+    </main>
+
+    <footer>
+        <div class="split">
+            <div>
+                <h2>Ready to apply?</h2>
+                <p>Create your IskoLink account to save your details and follow each application.</p>
+            </div>
+            <a class="button gold" asp-controller="Student" asp-action="@(User.Identity?.IsAuthenticated == true ? "Scholarships" : "Register")">
+                @(User.Identity?.IsAuthenticated == true ? "Scholarships" : "Create account") →
+            </a>
         </div>
-    </div>
-</div>
+        <div class="split">
+            <b>IskoLink</b>
+            <a asp-action="Privacy">Privacy notice</a>
+            <a asp-controller="Student" asp-action="Help">Help</a>
+            <a href="#home">Back to top ↑</a>
+        </div>
+    </footer>
+
+    <script src="~/js/featured.js" asp-append-version="true"></script>
+</body>
+</html>

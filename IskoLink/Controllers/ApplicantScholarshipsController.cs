@@ -1,4 +1,4 @@
-using IskoLink.Data;
+﻿using IskoLink.Data;
 using IskoLink.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -14,7 +14,7 @@ namespace IskoLink.Controllers
         private readonly ApplicationDbContext _context;
         public ApplicantScholarshipsController(ApplicationDbContext context) { _context = context; }
 
-        // Browse active scholarships (backend endpoint, no applicant UI)
+        // Browse active scholarships (JSON API)
         [HttpGet("")]
         public async Task<IActionResult> Active()
         {

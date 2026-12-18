@@ -1,0 +1,81 @@
+@model List<Application>
+@{
+    ViewData["Title"] = "My applications";
+    var drafts = Model.Where(a => a.Status == ApplicationStatus.Draft).ToList();
+    var deadlines = drafts.Where(a => a.Scholarship.Deadline >= DateTime.UtcNow).OrderBy(a => a.Scholarship.Deadline).ToList();
+    var next = deadlines.FirstOrDefault();
+    var missing = drafts.Where(a => a.Documents.Count < a.Scholarship.Requirements.Count).ToList();
+    string Due(Application a) => a.Scholarship.Deadline?.ToString("d MMM yyyy") ?? "No deadline";
+}
+@if (TempData["Submitted"] is int submitted && Model.FirstOrDefault(a => a.ApplicationId == submitted) is Application receipt)
+{
+    <section class="panel" role="status">
+        <small class="eyebrow">Application submitted</small>
+        <h2>Submission received</h2>
+        <p>@receipt.Scholarship.Name · @receipt.Documents.Count documents attached</p>
+        <div class="filters">
+            <a class="btn" asp-action="Timeline" asp-route-id="@submitted">Track application</a>
+            <a class="btn outline" asp-action="Notifications">View notification</a>
+        </div>
+    </section>
+}
+<div class="row">
+    <div><small class="eyebrow">Your scholarship journey</small>
+        <h1>Keep every application on track.</h1>
+        <p>See what you’ve submitted, what’s missing and which deadlines are coming up.</p>
+    </div>
+    <div class="filters"><a class="btn outline" asp-action="History">Application history</a>
+        <a class="btn" asp-action="Scholarships">Browse scholarships</a></div>
+</div>
+<div class="metrics">
+    <div class="panel">My applications<strong>@Model.Count</strong>All saved applications</div>
+    <div class="panel">Need your attention<strong>@missing.Count</strong>Missing documents</div>
+    <div class="panel">Already submitted<strong>@(Model.Count - drafts.Count)</strong>Including reviewed applications</div>
+    <div class="panel">Next deadline<strong>@(next == null ? "—" : Due(next))</strong>@next?.Scholarship.Name</div>
+</div>
+<div class="columns">
+    <section>
+        <h2>My applications</h2>
+        <div class="filters">
+            @foreach (var filter in new[]{"All","Action needed","Draft","Submitted","UnderReview","Approved","Rejected","Withdrawn"})
+            { <button data-filter="@filter">@filter</button> }
+        </div>
+        @foreach (var a in Model)
+        {
+            var status = a.Status == ApplicationStatus.Pending ? "Submitted" : a.Status == ApplicationStatus.Cancelled ? "Withdrawn" : a.Status;
+            <article class="panel" data-tags="@status|@(missing.Contains(a) ? "Action needed" : "")">
+                <div class="row"><h3>@a.Scholarship.Name</h3><small class="tag">@status</small></div>
+                <p>@a.Scholarship.Provider · <a asp-action="Timeline" asp-route-id="@a.ApplicationId">Application timeline →</a></p>
+                <p>Application deadline · @Due(a)</p>
+                <partial name="_Progress" model="a" />
+                <div class="row"><small>@a.AdminRemarks</small>
+                    <a class="btn" asp-action="Upload" asp-route-id="@a.ApplicationId">@(drafts.Contains(a) ? "Upload requirements" : "View application")</a>
+                </div>
+            </article>
+        }
+        <p id="empty" hidden>No applications match this filter.</p>
+    </section>
+    <aside>
+        <section class="panel wine">
+            <small>NEXT DEADLINE</small>
+            @if (next != null)
+            {
+                var days = (next.Scholarship.Deadline!.Value.Date - DateTime.UtcNow.Date).Days;
+                <h2>@(days < 0 ? "Deadline passed" : $"{days} days left to submit")</h2>
+                <p>@next.Scholarship.Name · @Due(next)</p>
+                <a class="btn" asp-action="Upload" asp-route-id="@next.ApplicationId">Finish requirements</a>
+            }
+            else { <p>No upcoming draft deadlines.</p> }
+        </section>
+        <section class="panel"><h3>Deadline tracker</h3>
+            @foreach (var a in deadlines) { <p>@a.Scholarship.Name · @Due(a)</p> }
+        </section>
+        <section class="panel"><h3>Missing documents</h3>
+            @foreach (var a in missing) { <p><a asp-action="Upload" asp-route-id="@a.ApplicationId">@a.Scholarship.Name · @(a.Scholarship.Requirements.Count - a.Documents.Count) missing</a></p> }
+        </section>
+        <section class="panel"><h3>Latest updates</h3>
+            @foreach (var a in Model.OrderByDescending(a => a.ReviewedAt ?? a.DateSubmitted).Take(3)) { <p>@a.Scholarship.Name · @a.Status</p> }
+            <a asp-action="Notifications">All notifications</a>
+        </section>
+    </aside>
+</div>

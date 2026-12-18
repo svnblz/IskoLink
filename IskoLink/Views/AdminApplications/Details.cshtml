@@ -9,7 +9,7 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
     <div>
-        <h1 class="h3 mb-1 text-maroon fw-bold">Application Review</h1>
+        <h1 class="h3 mb-1 text-maroon fw-bold">@Model.Applicant?.FirstName @Model.Applicant?.LastName</h1>
         <p class="small-muted mb-0">@Model.Scholarship?.Name</p>
     </div>
     <span class="badge-status fs-6 @(Model.Status == "Approved" ? "badge-approved" : Model.Status == "Rejected" ? "badge-rejected" : "badge-pending")">@Model.Status</span>
@@ -27,7 +27,7 @@
                 <div class="detail-value">@Model.Applicant?.Email</div>
 
                 <div class="detail-label">Student Number</div>
-                <div class="detail-value">@(string.IsNullOrWhiteSpace(Model.Applicant?.StudentNumber) ? "�" : Model.Applicant.StudentNumber)</div>
+                <div class="detail-value">@(string.IsNullOrWhiteSpace(Model.Applicant?.StudentNumber) ? "—" : Model.Applicant.StudentNumber)</div>
 
                 <div class="detail-label">Date Submitted</div>
                 <div class="detail-value">@Model.DateSubmitted.ToLocalTime().ToString("MMMM dd, yyyy hh:mm tt")</div>
@@ -38,9 +38,10 @@
         </div>
 
         <div class="panel">
-            <div class="panel-header"><h2>Update Status</h2></div>
+            <div class="panel-header"><h2>Review decision</h2></div>
             <div class="panel-body">
                 <form asp-action="UpdateStatus" method="post">
+                    <fieldset disabled="@(Model.Status == ApplicationStatus.Cancelled)">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@Model.ApplicationId" />
 
@@ -56,7 +57,14 @@
                         <label class="form-label">Admin Remarks (optional)</label>
                         <textarea name="adminRemarks" class="form-control" rows="4" placeholder="Add a note for this decision...">@Model.AdminRemarks</textarea>
                     </div>
-                    <button type="submit" class="btn btn-maroon">Save Decision</button>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-maroon">Save decision</button>
+                        <button type="button" class="btn btn-outline-maroon" data-decision="Approved">Approve</button>
+                        <button type="button" class="btn btn-outline-maroon" data-decision="Pending">Request revision</button>
+                        <button type="button" class="btn btn-outline-danger" data-decision="Rejected">Reject</button>
+                    </div>
+                    </fieldset>
+                    <script defer src="~/js/review.js" asp-append-version="true"></script>
                 </form>
             </div>
         </div>
@@ -89,7 +97,7 @@
 
         <div class="panel">
             <div class="panel-header">
-                <h2>Submitted Documents</h2>
+                <h2>Submitted documents</h2>
                 <span class="small-muted">@Model.Documents.Count file(s)</span>
             </div>
             <div class="panel-body">
@@ -103,7 +111,8 @@
                                     <div class="fw-semibold">@doc.Requirement?.Name</div>
                                     <div class="small text-muted">@doc.FileName &middot; Uploaded @doc.UploadedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
                                 </div>
-                                <a class="btn btn-sm btn-outline-maroon" asp-action="DownloadDocument" asp-route-id="@doc.DocumentId">Download</a>
+                                <a class="btn btn-sm btn-outline-maroon" data-preview asp-action="DownloadDocument" asp-route-id="@doc.DocumentId">Preview →</a>
+                                <a asp-action="DownloadDocument" asp-route-id="@doc.DocumentId">Download</a>
                             </div>
                         }
                     </div>
@@ -132,3 +141,17 @@
         </div>
     </div>
 </div>
+<dialog id="decision-preview" aria-labelledby="decision-heading">
+    <h2 id="decision-heading"><span></span> — @Model.Applicant?.FirstName @Model.Applicant?.LastName</h2>
+    <p>@Model.Scholarship?.Name</p>
+    <section>
+        <small>STUDENT NOTIFICATION PREVIEW</small>
+        <h3>@Model.Scholarship?.Name · <span></span></h3>
+        <p></p>
+    </section>
+    <form method="dialog">
+        <button class="btn btn-outline-maroon" value="back">Cancel</button>
+        <button class="btn btn-maroon" value="confirm">Confirm decision</button>
+    </form>
+</dialog>
+<partial name="_DocumentView" />

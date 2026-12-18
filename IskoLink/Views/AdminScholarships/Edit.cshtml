@@ -11,7 +11,7 @@
         <h2>Edit Scholarship</h2>
     </div>
     <div class="panel-body">
-        <form asp-action="Edit" method="post">
+        <form data-confirm="Save changes to this scholarship?" asp-action="Edit" method="post">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="ScholarshipId" />
             <partial name="_ScholarshipForm" model="Model" />

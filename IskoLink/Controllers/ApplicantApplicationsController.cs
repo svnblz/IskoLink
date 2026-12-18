@@ -1,4 +1,4 @@
-using IskoLink.Data;
+﻿using IskoLink.Data;
 using IskoLink.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -95,7 +95,7 @@ namespace IskoLink.Controllers
             var app = await _context.Applications.Include(a => a.Scholarship).ThenInclude(s => s.Requirements)
                 .FirstOrDefaultAsync(a => a.ApplicationId == applicationId && a.ApplicantId == userId);
             if (app == null) return NotFound(new { error = "Application not found." });
-            if (app.Status != "Pending") return BadRequest(new { error = "Only pending applications can be modified." });
+            if (app.Status != "Pending" && app.Status != ApplicationStatus.Draft) return BadRequest(new { error = "Only drafts and pending applications can be modified." });
             if (!app.Scholarship.Requirements.Any(r => r.RequirementId == requirementId))
                 return BadRequest(new { error = "Invalid requirement for this scholarship." });
             if (file == null || file.Length == 0) return BadRequest(new { error = "No file uploaded." });
@@ -163,7 +163,7 @@ namespace IskoLink.Controllers
             var userId = _userManager.GetUserId(User);
             var app = await _context.Applications.Include(a => a.Documents).FirstOrDefaultAsync(a => a.ApplicationId == id && a.ApplicantId == userId);
             if (app == null) return NotFound();
-            if (app.Status != "Pending") return BadRequest(new { error = "Only pending applications can be cancelled." });
+            if (app.Status != "Pending" && app.Status != ApplicationStatus.Draft) return BadRequest(new { error = "Only drafts and pending applications can be cancelled." });
 
             // clean up files
             foreach (var doc in app.Documents)

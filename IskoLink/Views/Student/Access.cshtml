@@ -1,0 +1,41 @@
+@model IskoLink.ViewModels.StudentCredentials
+@{
+    var register = ViewContext.RouteData.Values["action"]?.ToString() == "Register";
+    ViewData["Title"] = register ? "Create your student account" : "Log in to IskoLink";
+}
+<div class="access">
+    <section class="wine">
+        <small>@(register ? "STEP 1 OF 3" : "ISKOLINK")</small>
+        <h2>@(register ? "Set up your student account in under a minute." : "Every scholarship you applied for, in one place.")</h2>
+        <p>@(register ? "Complete your profile once and use it for every application." : "Follow each application from submission to results and stay on top of deadlines.")</p>
+        <ol>
+            <li><b>@(register ? "Create your account" : "Browse programs")</b><br>@(register ? "Email and password only. No documents needed." : "Compare eligibility and benefits.")</li>
+            <li><b>@(register ? "Complete your profile" : "Status you can trust")</b><br>@(register ? "Add your student number, program and GWA." : "See updates from the scholarship office.")</li>
+            <li><b>@(register ? "Apply and track" : "Free for PUP students")</b><br>One dashboard for every application.</li>
+        </ol>
+        <small>Polytechnic University of the Philippines · Scholarship tracking</small>
+    </section>
+    <form method="post" asp-action="@(register ? "Register" : "Login")">
+        <h1>@ViewData["Title"]</h1>
+        <p>@(register ? "Free for students. You can browse scholarships without an account." : "Use the email address you registered with.")</p>
+        <div asp-validation-summary="All" role="alert"></div>
+        <input type="hidden" asp-for="ReturnUrl">
+        <label>Email<input asp-for="Email" type="email" autocomplete="username" required placeholder="you@@iskolarngbayan.pup.edu.ph"></label>
+        <label asp-for="Password">Password</label>
+        <div class="password"><input asp-for="Password" required autocomplete="@(register ? "new-password" : "current-password")" placeholder="Enter your password"><button type="button" aria-label="Show password"><img src="~/images/eye.svg" alt=""></button></div>
+        @if (register)
+        {
+            <small>Use 8+ characters with uppercase, lowercase, a number and a symbol.</small>
+            <label asp-for="ConfirmPassword">Confirm password</label>
+            <div class="password"><input asp-for="ConfirmPassword" required autocomplete="new-password" placeholder="Repeat your password"><button type="button" aria-label="Show password"><img src="~/images/eye.svg" alt=""></button></div>
+        }
+        else
+        {
+            <label><input asp-for="RememberMe"> Keep me signed in on this device</label>
+            <a asp-action="Recover">Forgot password?</a>
+        }
+        <button class="wide">@(register ? "Create account" : "Log in")</button>
+        <p class="center"><a asp-action="@(register ? "Login" : "Register")">@(register ? "Log in to your account" : "Create a student account")</a></p>
+        @if (!register) { <small>Faculty and staff can <a asp-controller="Account" asp-action="Login">sign in to the admin console</a>.</small> }
+    </form>
+</div>

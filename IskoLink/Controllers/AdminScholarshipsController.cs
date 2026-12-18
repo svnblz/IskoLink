@@ -19,7 +19,7 @@ namespace IskoLink.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var list = await _context.Scholarships
+            var list = await _context.ListedScholarships
                 .Include(s => s.Requirements)
                 .Include(s => s.Applications)
                 .OrderByDescending(s => s.DateCreated)
@@ -50,7 +50,7 @@ namespace IskoLink.Controllers
 
         public async Task<IActionResult> Edit(int id)
         {
-            var scholarship = await _context.Scholarships
+            var scholarship = await _context.ListedScholarships
                 .Include(s => s.Requirements)
                 .FirstOrDefaultAsync(s => s.ScholarshipId == id);
             if (scholarship == null) return NotFound();
@@ -64,7 +64,7 @@ namespace IskoLink.Controllers
             if (id != model.ScholarshipId) return BadRequest();
             if (!ModelState.IsValid) return View(model);
 
-            var scholarship = await _context.Scholarships
+            var scholarship = await _context.ListedScholarships
                 .Include(s => s.Requirements)
                 .FirstOrDefaultAsync(s => s.ScholarshipId == id);
             if (scholarship == null) return NotFound();
@@ -109,7 +109,7 @@ namespace IskoLink.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
-            var scholarship = await _context.Scholarships
+            var scholarship = await _context.ListedScholarships
                 .Include(s => s.Requirements)
                 .Include(s => s.Applications)
                 .ThenInclude(a => a.Applicant)
@@ -122,7 +122,7 @@ namespace IskoLink.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleActive(int id)
         {
-            var scholarship = await _context.Scholarships.FindAsync(id);
+            var scholarship = await _context.ListedScholarships.FirstOrDefaultAsync(s => s.ScholarshipId == id);
             if (scholarship == null) return NotFound();
             scholarship.IsActive = !scholarship.IsActive;
             await _context.SaveChangesAsync();
@@ -130,5 +130,44 @@ namespace IskoLink.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpGet]
+        public async Task<IActionResult> History()
+        {
+            var rows = await _context.Scholarships.AsNoTracking()
+                .Where(s => s.IsDeleted)
+                .OrderByDescending(s => s.DeletedAtUtc).ThenByDescending(s => s.ScholarshipId)
+                .Select(s => new DeletedScholarshipRow(s.Name, s.Provider, s.Deadline,
+                    s.Requirements.Count, s.Applications.Count(a => a.Status == ApplicationStatus.Draft),
+                    s.Applications.Count(a => a.Status != ApplicationStatus.Draft), s.DeletedAtUtc))
+                .ToListAsync();
+            return View(rows);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var scholarship = await _context.ListedScholarships.AsNoTracking()
+                .FirstOrDefaultAsync(s => s.ScholarshipId == id);
+            if (scholarship == null) return NotFound();
+
+            return View(scholarship);
+        }
+
+        [HttpPost, ActionName(nameof(Delete))]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var removed = await _context.ListedScholarships
+                .Where(s => s.ScholarshipId == id)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(s => s.IsActive, false)
+                    .SetProperty(s => s.IsDeleted, true)
+                    .SetProperty(s => s.DeletedAtUtc, DateTime.UtcNow));
+
+            TempData["Success"] = removed > 0
+                ? "Scholarship moved to Deleted scholarships."
+                : "This scholarship has already been removed.";
+            return RedirectToAction(nameof(Index));
+        }
+    }
 }

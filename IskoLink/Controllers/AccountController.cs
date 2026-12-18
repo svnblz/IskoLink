@@ -6,8 +6,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace IskoLink.Controllers
 {
@@ -17,20 +15,17 @@ namespace IskoLink.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ApplicationDbContext _context;
-        private readonly IConfiguration _configuration;
 
         public AccountController(
             SignInManager<ApplicationUser> signInManager,
             UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager,
-            ApplicationDbContext context,
-            IConfiguration configuration)
+            ApplicationDbContext context)
         {
             _signInManager = signInManager;
             _userManager = userManager;
             _roleManager = roleManager;
             _context = context;
-            _configuration = configuration;
         }
 
         [HttpGet]
@@ -85,40 +80,24 @@ namespace IskoLink.Controllers
         [AllowAnonymous]
         public IActionResult RegisterAdmin()
         {
-            if (string.IsNullOrWhiteSpace(GetAdminRegistrationKey()))
-            {
-                return RegistrationUnavailable();
-            }
-
+            if (!User.IsAdmin() && !HttpContext.CanRegisterLocalAdmin()) return Forbid();
             return View(new AdminRegistrationViewModel());
         }
 
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RegisterAdmin(AdminRegistrationViewModel model)
+        public async Task<IActionResult> RegisterAdmin(AdminRegistrationViewModel model, [FromServices] IConfiguration configuration)
         {
-            var configuredKey = GetAdminRegistrationKey();
-
-            if (string.IsNullOrWhiteSpace(configuredKey))
-            {
-                return RegistrationUnavailable();
-            }
-
-            var submittedKeyBytes = Encoding.UTF8.GetBytes(
-                model.RegistrationKey ?? string.Empty);
-
-            var configuredKeyBytes = Encoding.UTF8.GetBytes(configuredKey);
-
-            if (submittedKeyBytes.Length != configuredKeyBytes.Length ||
-                !CryptographicOperations.FixedTimeEquals(
-                    submittedKeyBytes,
-                    configuredKeyBytes))
-            {
-                ModelState.AddModelError(
-                    nameof(model.RegistrationKey),
-                    "The admin registration key is invalid.");
-            }
+            if (!User.IsAdmin() && !HttpContext.CanRegisterLocalAdmin()) return Forbid();
+            var key = configuration["Admin:SetupKey"];
+            if (string.IsNullOrWhiteSpace(key))
+                ModelState.AddModelError(nameof(model.SetupKey), "Ask the site owner to configure the admin setup key.");
+            else if (!string.IsNullOrWhiteSpace(model.SetupKey) &&
+                !System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                    System.Text.Encoding.UTF8.GetBytes(model.SetupKey),
+                    System.Text.Encoding.UTF8.GetBytes(key)))
+                ModelState.AddModelError(nameof(model.SetupKey), "The admin setup key is incorrect.");
 
             if (!ModelState.IsValid)
             {
@@ -135,6 +114,12 @@ namespace IskoLink.Controllers
             await using var transaction =
                 await _context.Database.BeginTransactionAsync();
 
+            if (await AdminNames.TakenAsync(_context, model.FirstName, model.LastName))
+            {
+                ModelState.AddModelError(string.Empty, AdminNames.Duplicate);
+                return View(model);
+            }
+
             var email = model.Email.Trim();
 
             var admin = new ApplicationUser
@@ -142,8 +127,8 @@ namespace IskoLink.Controllers
                 UserName = email,
                 Email = email,
                 EmailConfirmed = true,
-                FirstName = "Admin",
-                LastName = "User"
+                FirstName = AdminNames.Clean(model.FirstName),
+                LastName = AdminNames.Clean(model.LastName)
             };
 
             var createResult = await _userManager.CreateAsync(
@@ -170,10 +155,13 @@ namespace IskoLink.Controllers
 
             await transaction.CommitAsync();
 
-            TempData["AdminRegistrationSuccess"] =
-                "Admin account created. You can now sign in.";
-
-            return RedirectToAction(nameof(Login));
+            if (!User.IsAdmin())
+            {
+                TempData["AdminRegistrationSuccess"] = "Admin account created. Sign in with your new email and password.";
+                return RedirectToAction(nameof(Login));
+            }
+            TempData["Success"] = "Admin account created.";
+            return RedirectToAction("Workspace", "Admin", new { section = "Settings" });
         }
 
         [HttpPost]
@@ -188,21 +176,6 @@ namespace IskoLink.Controllers
         public IActionResult AccessDenied()
         {
             return View();
-        }
-
-        private IActionResult RegistrationUnavailable()
-        {
-            TempData["RegistrationUnavailable"] = "Admin registration is disabled. Sign in with an existing administrator account or ask the site owner to configure the setup key.";
-            return RedirectToAction(nameof(Login));
-        }
-
-        private string? GetAdminRegistrationKey()
-        {
-            var registrationKey = _configuration["Admin:RegistrationKey"];
-
-            return string.IsNullOrWhiteSpace(registrationKey)
-                ? _configuration["Admin:SetupKey"]
-                : registrationKey;
         }
 
         private void AddIdentityErrors(IdentityResult result)

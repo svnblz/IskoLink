@@ -142,10 +142,7 @@ dialog form{display:flex;gap:1em;align-items:center;justify-content:flex-end;fle
 [data-theme=dark] .dashboard .pending {--tone:#e7a423}
 [data-theme=dark] .dashboard .approved {--tone:#30a36a}
 [data-theme=dark] .dashboard .rejected {--tone:#e36170}
-[data-theme=dark] .admin-tools a:has(img)::before {
-    content:"";width:18px;height:20px;background:var(--gold);
-    mask:url(../images/bell.svg) center / contain no-repeat;
-}
+.console .admin-dark-icon {display:none}
 [data-theme=dark] .admin-tools img {display:none}
 [data-theme=dark] .console [data-controller=AdminApplications] .form-select {
     border-color:#67676d; appearance:auto; background-image:none;
@@ -189,7 +186,7 @@ body.console {
 }
 .console #themeToggle span {display:none}
 [data-theme=dark] .console #themeToggle img {display:none}
-[data-theme=dark] .console #themeToggle span {display:block;color:#f7ce82}
+[data-theme=dark] .console :is(#themeToggle,.admin-tools) img.admin-dark-icon {display:block}
 .console .admin-brand-bar .navbar-text {font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .console .admin-brand-bar .navbar-nav button[type=submit] {
     border:1px solid currentColor;
@@ -270,3 +267,39 @@ body.console {
 }
 [data-theme=dark] .console .btn-outline-maroon,
 [data-theme=dark] .console .admin-brand-bar #themeToggle {color:var(--ink)}
+
+/* Deleted scholarship history */
+@media(min-width:992px) {
+    body.console:has(.deletion-history) {padding-top:0}
+}
+.deletion-history .panel {border-radius:10px;overflow:hidden}
+.deletion-history .panel-header {min-height:58px;padding:14px 20px;background:#fff9f7}
+.deletion-history table {width:100%;table-layout:fixed;color:var(--ink)}
+.deletion-history thead {background:#f3e6d5;color:var(--maroon);font-size:13px;text-transform:uppercase}
+.deletion-history th,.deletion-history td {padding:12px 10px;overflow-wrap:anywhere}
+.deletion-history thead th {padding-block:9px;font-weight:600}
+.deletion-history tr > :first-child {padding-left:20px;width:23%}
+.deletion-history tr > :nth-child(2) {width:21%}
+.deletion-history tr > :nth-child(4) {width:9%}
+.deletion-history tr > :last-child {width:17%}
+.deletion-history tbody tr + tr {border-top:1px solid var(--border)}
+.deletion-history small {display:block;font-size:13px;font-weight:400;color:var(--muted)}
+[data-theme=dark] .deletion-history :is(thead,.panel-header) {background:#303033;color:var(--ink)}
+[data-theme=dark] .deletion-history tbody tr + tr {border-color:var(--line)}
+@media(max-width:1199px) {
+    .deletion-history thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    .deletion-history :is(table,tbody,tr,th) {display:block}
+    .deletion-history tbody tr {padding:16px 20px}
+    .deletion-history tbody tr > :nth-child(n) {width:100%;padding:4px 0}
+    .deletion-history td {display:flex;justify-content:space-between;gap:16px;text-align:right}
+    .deletion-history td::before {content:attr(data-label);color:var(--muted);flex:none}
+}
+
+/* Reserve the same space for both scholarship status actions. */
+[data-controller="AdminScholarships"] td form[action*="/ToggleActive"] > .btn {
+    min-width: 5.5rem;
+}
+[data-controller="AdminScholarships"] td .d-flex:has(> form[action*="/ToggleActive"]) {
+    width: max-content;
+    align-items: center;
+}

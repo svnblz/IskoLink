@@ -32,7 +32,7 @@ namespace IskoLink.Controllers
             }
             if (section is "Reports" or "Alerts")
             {
-                ViewBag.Programs = await _context.Scholarships.AsNoTracking().OrderBy(s => s.Deadline).ToListAsync();
+                ViewBag.Programs = await _context.ListedScholarships.AsNoTracking().OrderBy(s => s.Deadline).ToListAsync();
                 records = records.Include(a => a.Documents);
             }
             if (section == "Students")
@@ -67,9 +67,16 @@ namespace IskoLink.Controllers
             {
                 if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName) ||
                     firstName.Length > 100 || lastName.Length > 100) return BadRequest();
-                user.FirstName = firstName.Trim();
-                user.LastName = lastName.Trim();
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+                if (await AdminNames.TakenAsync(_context, firstName, lastName, user.Id))
+                {
+                    TempData["Error"] = AdminNames.Duplicate;
+                    return RedirectToAction(nameof(Workspace), new { section = "Settings" });
+                }
+                user.FirstName = AdminNames.Clean(firstName);
+                user.LastName = AdminNames.Clean(lastName);
                 result = await userManager.UpdateAsync(user);
+                if (result.Succeeded) await transaction.CommitAsync();
             }
             TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded ? "Settings updated." :
                 string.Join(" ", result.Errors.Select(e => e.Description));
@@ -96,7 +103,7 @@ namespace IskoLink.Controllers
                 })
                 .ToListAsync();
 
-            var programs = await _context.Scholarships.Select(s => new DashboardProgram(
+            var programs = await _context.ListedScholarships.Select(s => new DashboardProgram(
                 s.ScholarshipId, s.Name, s.Deadline, s.IsActive, s.TotalSlots,
                 s.Applications.Count(a => a.Status == ApplicationStatus.Approved),
                 s.Applications.Count(a => a.Status != ApplicationStatus.Draft))).ToListAsync();

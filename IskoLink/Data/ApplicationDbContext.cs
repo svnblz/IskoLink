@@ -16,7 +16,14 @@ namespace IskoLink.Data
         public DbSet<SupportMessage> SupportMessages { get; set; }
         public DbSet<Scholarship> Scholarships { get; set; }
 
+        // Keep historical applications linked to their original scholarship.
+        public IQueryable<Scholarship> ListedScholarships => Scholarships.Where(s => !s.IsDeleted);
+
         public DbSet<Application> Applications { get; set; }
+
+        // Restrict applicant access without removing records from the admin workspace.
+        public IQueryable<Application> ApplicantApplications(string? userId) =>
+            Applications.Where(a => a.ApplicantId == userId && a.Scholarship.IsActive && !a.Scholarship.IsDeleted);
 
         public DbSet<ApplicationDocument> ApplicationDocuments { get; set; }
 

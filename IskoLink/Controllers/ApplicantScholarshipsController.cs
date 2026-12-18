@@ -18,9 +18,9 @@ namespace IskoLink.Controllers
         [HttpGet("")]
         public async Task<IActionResult> Active()
         {
-            var now = DateTime.UtcNow;
-            var list = await _context.Scholarships
-                .Where(s => s.IsActive && (s.Deadline == null || s.Deadline >= now))
+            var today = ScholarshipDeadline.Today;
+            var list = await _context.ListedScholarships
+                .Where(s => s.IsActive && (s.Deadline == null || s.Deadline >= today))
                 .OrderBy(s => s.Deadline)
                 .Select(s => new {
                     s.ScholarshipId, s.Name, s.Description, s.Benefit, s.Category, s.Provider,
@@ -34,7 +34,7 @@ namespace IskoLink.Controllers
         [HttpGet("{id:int}")]
         public async Task<IActionResult> Details(int id)
         {
-            var s = await _context.Scholarships
+            var s = await _context.ListedScholarships
                 .Include(x => x.Requirements)
                 .FirstOrDefaultAsync(x => x.ScholarshipId == id && x.IsActive);
             if (s == null) return NotFound();

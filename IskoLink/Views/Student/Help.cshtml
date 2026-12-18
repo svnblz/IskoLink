@@ -18,7 +18,7 @@
     @foreach (var term in new[]{"File size limit","Returned","Password","Deadlines"}) { <button data-term="@term">@term</button> }
 </section>
 <div class="topics">
-    @foreach (var t in topics.Take(6)) { <button class="panel" data-term="@t.Item2"><img src="~/images/@(t.Item1).svg" alt="">@t.Item2</button> }
+    @foreach (var t in topics.Take(6)) { <button class="panel" data-term="@t.Item2"><span class="topic-icon" aria-hidden="true" style="--icon:url('@Url.Content($"~/images/{t.Item1}.svg")')"></span>@t.Item2</button> }
 </div>
 <div class="columns">
     <section class="panel" id="answers">

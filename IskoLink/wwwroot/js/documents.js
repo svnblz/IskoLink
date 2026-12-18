@@ -34,6 +34,7 @@
             if (!signal.aborted) status.textContent = 'Preview unavailable. Try downloading the document.';
         }
     });
+    document.querySelector('#submission-error')?.showModal();
     const form = document.querySelector('#submission');
     if (form) {
         const review = document.querySelector('#review-application');

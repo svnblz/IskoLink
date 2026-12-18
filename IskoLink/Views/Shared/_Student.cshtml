@@ -12,10 +12,15 @@
     <link rel="stylesheet" href="~/css/student.css" asp-append-version="true">
     <script defer src="~/js/student.js" asp-append-version="true"></script>
 <partial name="_Appearance" />
+    @if (page == "Register")
+    {
+        <link rel="stylesheet" href="~/css/password-guide.css" asp-append-version="true">
+    }
+    <link rel="stylesheet" href="~/css/logo.css" asp-append-version="true" />
 </head>
-<body class="@(page is "Help" or "Notifications" or "Profile" ? "compact" : "")" data-page="@(page)">
+<body class="@(page == "Notifications" ? "compact" : "")" data-page="@(page)">
 <nav>
-    <a class="brand" asp-controller="Home" asp-action="Index">IskoLink</a>
+    <a class="brand" asp-controller="Home" asp-action="Index"><partial name="_IskoLogo" /></a>
     <a class="@(page == "Home" ? "active" : "")" asp-controller="@(student ? "Student" : "Home")" asp-action="@(student ? "Home" : "Index")">Home</a>
     <a asp-controller="Student" asp-action="Scholarships" class="@(page is "Scholarships" or "Explore" ? "active" : "")">Scholarships</a>
     @if (student)

@@ -1,10 +1,11 @@
 @model List<Application>
 @{
     ViewData["Title"] = "Student home";
+    var today = ScholarshipDeadline.Today;
     var drafts = Model.Where(a => a.Status == ApplicationStatus.Draft).ToList();
-    var due = drafts.Where(a => a.Scholarship.Deadline >= DateTime.UtcNow).OrderBy(a => a.Scholarship.Deadline).FirstOrDefault();
+    var due = drafts.Where(a => a.Scholarship.IsActive && a.Scholarship.Deadline >= today).OrderBy(a => a.Scholarship.Deadline).FirstOrDefault();
     int Missing(Application a) => Math.Max(0, a.Scholarship.Requirements.Count - a.Documents.Count);
-    var incomplete = drafts.Count(a => Missing(a) > 0);
+    var incomplete = drafts.Count(a => ScholarshipDeadline.IsOpen(a.Scholarship, today) && Missing(a) > 0);
     var links = new[] {
         ("Applications","My applications","Track your applications and review deadlines.",""),
         ("Scholarships","Find scholarships","Compare programs, benefits and eligibility.","1"),
@@ -14,7 +15,7 @@
 }
 <section class="student-hero">
     <img src="~/images/pup.png" alt="">
-    <small>STUDENT HOME &nbsp; / &nbsp; @DateTime.Today.ToString("d MMMM yyyy").ToUpperInvariant()</small>
+    <small>STUDENT HOME &nbsp; / &nbsp; @today.ToString("d MMMM yyyy").ToUpperInvariant()</small>
     <h1>Welcome back, @ViewData["FirstName"]!</h1>
     @if (due != null)
     {
@@ -36,7 +37,7 @@
     <div class="panel">Active applications<strong>@Model.Count(a => a.Status is ApplicationStatus.Pending or ApplicationStatus.Draft or ApplicationStatus.UnderReview)</strong>All your saved applications</div>
     <div class="panel">Need your attention<strong>@incomplete</strong>Incomplete applications</div>
     <div class="panel">Already submitted<strong>@(Model.Count - drafts.Count)</strong>Including reviewed applications</div>
-    <div class="panel">Next deadline<strong>@(due == null ? "—" : $"{(due.Scholarship.Deadline!.Value.Date - DateTime.UtcNow.Date).Days} days")</strong>@due?.Scholarship.Name</div>
+    <div class="panel">Next deadline<strong>@(due == null ? "—" : ScholarshipDeadline.Countdown(due.Scholarship.Deadline!.Value, today))</strong>@due?.Scholarship.Name</div>
 </div>
 <div class="student-grid">
     <section class="panel">
@@ -46,7 +47,7 @@
         {
             <a class="row" asp-action="Upload" asp-route-id="@a.ApplicationId">
                 <span>@a.Scholarship.Name<small>@(a.AdminRemarks ?? a.Scholarship.Provider)</small></span>
-                <span class="tag">@(drafts.Contains(a) && Missing(a)>0 ? "Action needed" : a.Status == ApplicationStatus.Cancelled ? "Withdrawn" : a.Status)</span> →
+                <span class="tag">@(drafts.Contains(a) && ScholarshipDeadline.IsOpen(a.Scholarship, today) && Missing(a)>0 ? "Action needed" : a.Status == ApplicationStatus.Cancelled ? "Withdrawn" : a.Status)</span> →
             </a>
         }
     </section>
@@ -55,7 +56,7 @@
         @foreach (var link in links)
         {
             <a class="panel row" asp-action="@link.Item1">
-                <img src="~/images/student-imgFrame@(link.Item4).svg" alt="">
+                <i class="quick-icon" aria-hidden="true" style="--icon:url('@Url.Content($"~/images/student-imgFrame{link.Item4}.svg")')"></i>
                 <span>@link.Item2<small>@link.Item3</small></span> →
             </a>
         }

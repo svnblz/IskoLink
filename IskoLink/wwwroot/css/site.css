@@ -1,10 +1,7 @@
-<<<<<<< Updated upstream
-html {
-  font-size: 14px;
-=======
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
+  font-size: 14px;
   --maroon: #800020;
   --rose: #D45060;
   --blush: #F3E6D5;
@@ -12,7 +9,7 @@ html {
   --ink: #3b1f28;
   --muted: #7a5a63;
   --border: #ead7d9;
->>>>>>> Stashed changes
+
 }
 
 @media (min-width: 768px) {
@@ -39,11 +36,9 @@ body {
   text-align: end;
 }
 
-<<<<<<< Updated upstream
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
-=======
 /* Cards / panels */
 .page-hero {
   background: linear-gradient(135deg, var(--maroon) 0%, #a12a45 100%);
@@ -187,7 +182,7 @@ body.admin-login-page {
   min-height: 100%;
   background:
     linear-gradient(180deg, rgba(62, 8, 24, 0.18) 0%, rgba(62, 8, 24, 0.45) 100%),
-    url('/images/pup-pylon.jpg') center center / cover no-repeat;
+    url('/images/campus.png') center center / cover no-repeat;
 }
 .admin-login-photo-overlay {
   position: absolute;
@@ -607,4 +602,3 @@ body.admin-login-page {
 [data-theme=dark] .admin-login-page:has(#RegistrationKey) .admin-login-photo-overlay {background:linear-gradient(#17162266,#26172488,#1a101add)}
 [data-theme=dark] .admin-login-page:has(#RegistrationKey) .admin-password-wrap input:not(:focus) {background:var(--card);border-color:#56565d}
 [data-theme=dark] .admin-login-page .text-danger {color:#f87171!important}
->>>>>>> Stashed changes

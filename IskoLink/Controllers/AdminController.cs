@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IskoLink.Controllers
 {
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = Roles.AdminRoles)]
     public class AdminController : Controller
     {
         private readonly ApplicationDbContext _context;

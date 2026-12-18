@@ -37,10 +37,8 @@ namespace IskoLink.Controllers
         [AllowAnonymous]
         public IActionResult Login(string? returnUrl = null)
         {
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                return RedirectToLocal(returnUrl);
-            }
+            if (User.IsAdmin())
+                return RedirectToAction("Index", "Admin");
 
             if (Url.IsLocalUrl(returnUrl) && returnUrl!.StartsWith("/Student/", StringComparison.OrdinalIgnoreCase))
                 return RedirectToAction("Login", "Student", new { returnUrl });
@@ -62,7 +60,7 @@ namespace IskoLink.Controllers
 
             var user = await _userManager.FindByEmailAsync(model.Email.Trim());
 
-            if (user == null)
+            if (user == null || !await _userManager.IsAdminAsync(user))
             {
                 ModelState.AddModelError(string.Empty, "Invalid login attempt.");
                 return View(model);
@@ -72,16 +70,11 @@ namespace IskoLink.Controllers
                 user,
                 model.Password,
                 model.RememberMe,
-                lockoutOnFailure: false);
+                lockoutOnFailure: true);
 
             if (result.Succeeded)
             {
-                if (await _userManager.IsInRoleAsync(user, Roles.Admin))
-                {
-                    return RedirectToAction("Index", "Admin");
-                }
-
-                return RedirectToLocal(model.ReturnUrl);
+                return RedirectToAction("Index", "Admin");
             }
 
             ModelState.AddModelError(string.Empty, "Invalid login attempt.");
@@ -94,9 +87,7 @@ namespace IskoLink.Controllers
         {
             if (string.IsNullOrWhiteSpace(GetAdminRegistrationKey()))
             {
-                return StatusCode(
-                    StatusCodes.Status503ServiceUnavailable,
-                    "Admin registration is not configured. Configure Admin:SetupKey using a secret provider.");
+                return RegistrationUnavailable();
             }
 
             return View(new AdminRegistrationViewModel());
@@ -111,9 +102,7 @@ namespace IskoLink.Controllers
 
             if (string.IsNullOrWhiteSpace(configuredKey))
             {
-                return StatusCode(
-                    StatusCodes.Status503ServiceUnavailable,
-                    "Admin registration is not configured. Configure Admin:SetupKey using a secret provider.");
+                return RegistrationUnavailable();
             }
 
             var submittedKeyBytes = Encoding.UTF8.GetBytes(
@@ -201,6 +190,12 @@ namespace IskoLink.Controllers
             return View();
         }
 
+        private IActionResult RegistrationUnavailable()
+        {
+            TempData["RegistrationUnavailable"] = "Admin registration is disabled. Sign in with an existing administrator account or ask the site owner to configure the setup key.";
+            return RedirectToAction(nameof(Login));
+        }
+
         private string? GetAdminRegistrationKey()
         {
             var registrationKey = _configuration["Admin:RegistrationKey"];
@@ -216,17 +211,6 @@ namespace IskoLink.Controllers
             {
                 ModelState.AddModelError(string.Empty, error.Description);
             }
-        }
-
-        private IActionResult RedirectToLocal(string? returnUrl)
-        {
-            if (!string.IsNullOrEmpty(returnUrl) &&
-                Url.IsLocalUrl(returnUrl))
-            {
-                return Redirect(returnUrl);
-            }
-
-            return RedirectToAction("Index", "Home");
         }
     }
 }

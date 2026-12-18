@@ -32,6 +32,9 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+await using (var scope = app.Services.CreateAsyncScope())
+    await DbSeeder.SeedAsync(scope.ServiceProvider);
+
 // HTTP REQUEST PIPELINE
 if (!app.Environment.IsDevelopment())
 {

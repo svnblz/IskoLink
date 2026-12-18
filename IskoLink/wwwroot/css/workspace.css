@@ -159,3 +159,114 @@ dialog form{display:flex;gap:1em;align-items:center;justify-content:flex-end;fle
     background:var(--maroon);border-color:var(--maroon);color:var(--ink);
 }
 [data-theme=dark] .console [data-controller=AdminScholarships] .btn-outline-danger:hover {filter:brightness(1.18)}
+
+/* Keep the admin navigation and footer in separate layout regions. */
+body.console {
+    display:flex;
+    flex-direction:column;
+    min-height:100dvh;
+    margin:0;
+    padding-bottom:0;
+    background:#fff8f2;
+}
+.console > .container {flex:1; min-width:0}
+.console footer.footer {
+    position:static;
+    width:auto;
+    padding:18px 0;
+    line-height:1.5;
+    white-space:normal;
+    background:white;
+}
+.console .admin-brand-bar .navbar-brand {font-size:22px;font-weight:800;color:var(--maroon)}
+.console .admin-brand-bar #themeToggle {
+    margin-left:auto;
+    border:1px solid currentColor;
+    border-radius:10px;
+    color:var(--maroon);
+    width:42px;
+    height:42px;
+}
+.console #themeToggle span {display:none}
+[data-theme=dark] .console #themeToggle img {display:none}
+[data-theme=dark] .console #themeToggle span {display:block;color:#f7ce82}
+.console .admin-brand-bar .navbar-text {font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.console .admin-brand-bar .navbar-nav button[type=submit] {
+    border:1px solid currentColor;
+    border-radius:7px;
+    padding:5px 14px;
+    min-height:32px;
+    margin:0;
+    font-size:14px;
+}
+.console .admin-brand-bar .navbar-nav:last-child {gap:6px!important}
+.console .admin-tools {font-size:14px;flex-wrap:wrap}
+.console .admin-tools a {min-width:0;padding-inline:18px}
+.dashboard .program-list {max-height:none;overflow:visible}
+.dashboard .program-list a,.dashboard .table td {overflow-wrap:anywhere}
+.dashboard .summary-box,.dashboard .panel {min-width:0}
+.dashboard .metric-icon img {display:block}
+.dashboard .metric-top {gap:6px;flex-wrap:wrap}
+.dashboard .status-track:empty {background:var(--track)}
+@media(min-width:992px) {
+    .console .admin-brand-bar {z-index:10;padding:28px 20px}
+    .console .admin-brand-bar .navbar-collapse,
+    .console .admin-brand-bar .navbar-nav {flex-wrap:nowrap;flex-shrink:0}
+    .console .admin-brand-bar .navbar-collapse {margin-top:32px;overflow-y:auto;overflow-x:hidden}
+    .console .admin-brand-bar .nav-link {padding:10px 14px}
+    .console .admin-brand-bar .theme-toggle {right:20px;top:28px}
+    .console .admin-brand-bar .navbar-nav.me-auto .nav-link.active {background:#f3e6d5}
+    .console footer.footer {margin-inline:-2.2vw;padding-inline:2.2vw}
+    .console .admin-tools:has(.deadline-link) {display:flex}
+    .console .admin-tools .deadline-link {flex:1 1 240px;max-width:400px}
+    .console .admin-tools .returned-link {flex:0 1 260px}
+    .dashboard .metric-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:992px) and (max-width:1250px) {
+    .dashboard .metric-grid {gap:12px}
+    .dashboard .metric-card {padding:12px}
+    .dashboard .metric-pill {font-size:11px;padding:4px 7px}
+    .console .admin-tools a {padding-inline:10px}
+    .console .admin-tools .returned-link {flex-basis:auto}
+}
+@media(max-width:991px) {
+    .console .admin-brand-bar .navbar-toggler {margin-left:12px}
+    .console .admin-brand-bar .navbar-nav:last-child {align-items:stretch!important;padding:10px}
+    .console .admin-tools:has(.deadline-link) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .console .admin-tools .returned-link {margin:0}
+    .console .admin-tools a {padding-inline:8px}
+}
+@media(max-width:760px) {
+    .console .admin-tools {gap:8px;font-size:13px}
+    .dashboard .summary-charts {grid-template-columns:minmax(0,1fr)}
+    .dashboard .status-summary {grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px;gap:6px}
+    .dashboard .status-summary strong {display:block;font-size:22px}
+    .dashboard .table {display:block;width:100%}
+}
+.console .btn-maroon {
+    --bs-btn-color:white;
+    --bs-btn-bg:#80001f;
+    --bs-btn-border-color:#80001f;
+    --bs-btn-hover-bg:#650019;
+    --bs-btn-hover-color:white;
+    --bs-btn-hover-border-color:#650019;
+    --bs-btn-active-bg:#520016;
+    --bs-btn-active-color:white;
+    background:#80001f;
+    color:white;
+}
+.console .btn-maroon:hover {background:#650019;color:white}
+.console .btn-outline-maroon {border-color:currentColor;color:var(--maroon)}
+.console .btn-outline-maroon:hover {background:#80001f;color:white}
+.console .admin-brand-bar .nav-link,
+.console .admin-brand-bar .navbar-text {color:var(--maroon)}
+.console .admin-brand-bar .nav-link:hover {background:#f3e6d5;border-radius:8px}
+.console .admin-brand-bar .nav-item:nth-child(n+4) .nav-link:not(.active) {color:#301d24;font-weight:600}
+.console .admin-brand-bar {box-shadow:none}
+.console .admin-tools a {min-height:42px;height:auto}
+@media(min-width:1200px) {
+    .console .admin-tools a:has(img) {min-width:126px}
+    .console .admin-tools a:last-child {min-width:164px}
+}
+[data-theme=dark] .console .btn-outline-maroon,
+[data-theme=dark] .console .admin-brand-bar #themeToggle {color:var(--ink)}

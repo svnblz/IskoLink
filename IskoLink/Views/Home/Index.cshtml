@@ -1,10 +1,5 @@
-<<<<<<< Updated upstream
-﻿@{
-    ViewData["Title"] = "Home Page";
-=======
 @{
     Layout = null;
->>>>>>> Stashed changes
 }
 <!doctype html>
 <html lang="en">
@@ -25,7 +20,7 @@
             <a asp-controller="Student" asp-action="Help">Help</a>
             @if (User.Identity?.IsAuthenticated == true)
             {
-                @if (User.IsInRole(Roles.Admin))
+                @if (User.IsAdmin())
                 {
                     <a class="account" asp-controller="Admin" asp-action="Index">Dashboard</a>
                 }
@@ -45,12 +40,6 @@
         <button type="button" id="themeToggle" aria-label="Change theme"><img src="~/images/student-imgMoon.svg" alt=""></button>
         </nav>
 
-<<<<<<< Updated upstream
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
-=======
 <div class="intro">
             <small>PUP &nbsp; / &nbsp; SCHOLARSHIP PORTAL</small>
             <h1>Iskolar ng Bayan,<br>your next chapter<br><span>starts here.</span></h1>
@@ -71,8 +60,8 @@
             <h2>Three steps to apply</h2>
             <div class="steps">
                 <a asp-controller="Student" asp-action="Scholarships"><b>01</b><strong>Find a scholarship</strong> ↗ <span>Compare eligibility, benefits and deadlines.</span></a>
-                <a asp-controller="@(User.IsInRole(Roles.Admin) ? "Admin" : "Student")" asp-action="@(User.IsInRole(Roles.Admin) ? "Index" : User.Identity?.IsAuthenticated == true ? "Profile" : "Register")"><b>02</b><strong>Create your account</strong> ↗ <span>Complete your profile and upload documents.</span></a>
-                <a asp-controller="@(User.IsInRole(Roles.Admin) ? "AdminApplications" : "Student")" asp-action="@(User.IsInRole(Roles.Admin) ? "Index" : "Applications")"><b>03</b><strong>Track your application</strong> ↗ <span>Log in for updates and next steps.</span></a>
+                <a asp-controller="@(User.IsAdmin() ? "Admin" : "Student")" asp-action="@(User.IsAdmin() ? "Index" : User.Identity?.IsAuthenticated == true ? "Profile" : "Register")"><b>02</b><strong>Create your account</strong> ↗ <span>Complete your profile and upload documents.</span></a>
+                <a asp-controller="@(User.IsAdmin() ? "AdminApplications" : "Student")" asp-action="@(User.IsAdmin() ? "Index" : "Applications")"><b>03</b><strong>Track your application</strong> ↗ <span>Log in for updates and next steps.</span></a>
             </div>
         </section>
         <section id="featured">
@@ -133,4 +122,3 @@
     <script src="~/js/featured.js" asp-append-version="true"></script>
 </body>
 </html>
->>>>>>> Stashed changes

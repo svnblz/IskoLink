@@ -60,7 +60,10 @@
                     {
                         <a class="file-link" data-preview asp-controller="ApplicantApplications" asp-action="MyDocument" asp-route-documentId="@doc.DocumentId">@doc.FileName</a>
                     }
-                    else { <span>No file selected</span> }
+                    else
+                    {
+                        <span>No file selected</span>
+                    }
                 </div>
                 <span class="document-file-status @(doc == null ? "missing" : "attached")">@(doc == null ? "Missing" : "Attached")</span>
                 <div class="document-action">
@@ -68,7 +71,10 @@
                     {
                         <button class="@(doc == null ? "" : "outline")" type="button" data-select="@r.RequirementId">@(doc == null ? "Choose file" : "Replace")</button>
                     }
-                    else if (doc != null) { <span class="document-saved">Attached</span> }
+                    else if (doc != null)
+                    {
+                        <span class="document-saved">Attached</span>
+                    }
                 </div>
             </article>
         }
@@ -107,7 +113,10 @@
         <small>REVIEW APPLICATION</small>
         <h2>@Model.Scholarship.Name</h2>
         <p>Check the documents before submitting.</p>
-        @foreach (var doc in Model.Documents) { <p>@doc.FileName</p> }
+        @foreach (var doc in Model.Documents)
+        {
+            <p>@doc.FileName</p>
+        }
         <form method="dialog">
             <button class="outline">Back</button>
             <button form="submission" id="confirm-submit">Submit application</button>

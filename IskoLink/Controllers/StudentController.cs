@@ -39,7 +39,7 @@ public class StudentController(ApplicationDbContext db, UserManager<ApplicationU
         }
         if (!ModelState.IsValid) return View();
         var user = await users.FindByEmailAsync(email.Trim());
-        if (user?.Email != null && await users.IsInRoleAsync(user, Roles.Applicant) && !await users.IsInRoleAsync(user, Roles.Admin))
+        if (user?.Email != null && await users.IsInRoleAsync(user, Roles.Applicant) && !await users.IsAdminAsync(user))
         {
             var code = await users.GeneratePasswordResetTokenAsync(user);
             var path = Url.Action(nameof(Reset), "Student", new { id = user.Id, code });
@@ -76,7 +76,7 @@ public class StudentController(ApplicationDbContext db, UserManager<ApplicationU
     {
         if (!ModelState.IsValid) return View("Recover", model);
         var user = await users.FindByIdAsync(model.Id);
-        if (user == null || !await users.IsInRoleAsync(user, Roles.Applicant) || await users.IsInRoleAsync(user, Roles.Admin))
+        if (user == null || !await users.IsInRoleAsync(user, Roles.Applicant) || await users.IsAdminAsync(user))
             return BadRequest();
         var result = await users.ResetPasswordAsync(user, model.Code, model.Password);
         if (result.Succeeded)
@@ -102,7 +102,7 @@ public class StudentController(ApplicationDbContext db, UserManager<ApplicationU
             ModelState.AddModelError("", "Check your email and password and try again.");
             return View("Access", model);
         }
-        if (await users.IsInRoleAsync(user, Roles.Admin)) return RedirectToAction("Index", "Admin");
+        if (await users.IsAdminAsync(user)) return RedirectToAction("Index", "Admin");
         return Url.IsLocalUrl(model.ReturnUrl) ? LocalRedirect(model.ReturnUrl!) : RedirectToAction(nameof(Home));
     }
 

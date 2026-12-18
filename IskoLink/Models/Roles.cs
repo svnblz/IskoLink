@@ -1,5 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace IskoLink.Models;
 
@@ -12,8 +15,11 @@ public static class Roles
     public static bool IsAdmin(this ClaimsPrincipal user) =>
         user.IsInRole(Admin) || user.IsInRole(LegacyAdmin);
 
-    public static async Task<bool> IsAdminAsync(this UserManager<ApplicationUser> users, ApplicationUser user) =>
-        await users.IsInRoleAsync(user, Admin) || await users.IsInRoleAsync(user, LegacyAdmin);
+    public static async Task<bool> IsAdminAsync(
+        this UserManager<ApplicationUser> users,
+        ApplicationUser user) =>
+        await users.IsInRoleAsync(user, Admin) ||
+        await users.IsInRoleAsync(user, LegacyAdmin);
 
     // Only a browser on the development machine may register without an existing admin.
     public static bool CanRegisterLocalAdmin(this HttpContext context) =>

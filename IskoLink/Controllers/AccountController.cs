@@ -1,4 +1,4 @@
-﻿
+
 using IskoLink.Data;
 using IskoLink.Models;
 using IskoLink.ViewModels;
@@ -34,9 +34,6 @@ namespace IskoLink.Controllers
         {
             if (User.IsAdmin())
                 return RedirectToAction("Index", "Admin");
-
-            if (Url.IsLocalUrl(returnUrl) && returnUrl!.StartsWith("/Student/", StringComparison.OrdinalIgnoreCase))
-                return RedirectToAction("Login", "Student", new { returnUrl });
 
             return View(new LoginViewModel { ReturnUrl = returnUrl });
         }

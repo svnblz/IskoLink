@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 
 namespace IskoLink.ViewModels;
@@ -19,6 +20,7 @@ public class AdminRegistrationViewModel
     [Required, DataType(DataType.Password), Compare(nameof(Password))]
     public string ConfirmPassword { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Enter the admin setup key."), DataType(DataType.Password)]
+    [Required(ErrorMessage = "Enter the admin setup key."),
+     DataType(DataType.Password)]
     public string SetupKey { get; set; } = string.Empty;
 }

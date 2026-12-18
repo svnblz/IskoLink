@@ -24,6 +24,7 @@ namespace IskoLink.Controllers
                 .Include(s => s.Applications)
                 .OrderByDescending(s => s.DateCreated)
                 .ToListAsync();
+
             return View(list);
         }
 
@@ -44,6 +45,7 @@ namespace IskoLink.Controllers
 
             _context.Scholarships.Add(scholarship);
             await _context.SaveChangesAsync();
+
             TempData["Success"] = "Scholarship created.";
             return RedirectToAction(nameof(Index));
         }
@@ -53,7 +55,9 @@ namespace IskoLink.Controllers
             var scholarship = await _context.ListedScholarships
                 .Include(s => s.Requirements)
                 .FirstOrDefaultAsync(s => s.ScholarshipId == id);
+
             if (scholarship == null) return NotFound();
+
             return View(ScholarshipFormViewModel.FromScholarship(scholarship));
         }
 
@@ -67,20 +71,22 @@ namespace IskoLink.Controllers
             var scholarship = await _context.ListedScholarships
                 .Include(s => s.Requirements)
                 .FirstOrDefaultAsync(s => s.ScholarshipId == id);
+
             if (scholarship == null) return NotFound();
 
             scholarship.Name = model.Name.Trim();
             scholarship.Description = model.Description.Trim();
-            scholarship.Benefit = string.IsNullOrWhiteSpace(model.Benefit) ? null : model.Benefit.Trim();
+            scholarship.Benefit = string.IsNullOrWhiteSpace(model.Benefit)
+                ? null : model.Benefit.Trim();
             scholarship.Category = model.Category.Trim();
             scholarship.Provider = model.Provider.Trim();
             scholarship.Deadline = model.Deadline;
             scholarship.TotalSlots = model.TotalSlots;
             scholarship.IsActive = model.IsActive;
 
-            // Replace requirements (only those without uploaded documents). Keep ones referenced by documents.
             var desired = model.ParseRequirements();
             var existing = scholarship.Requirements.ToList();
+
             var referencedIds = await _context.ApplicationDocuments
                 .Where(d => d.Requirement.ScholarshipId == id)
                 .Select(d => d.RequirementId)
@@ -90,7 +96,9 @@ namespace IskoLink.Controllers
             foreach (var req in existing)
             {
                 if (referencedIds.Contains(req.RequirementId)) continue;
-                if (!desired.Any(d => d.Name.Equals(req.Name, StringComparison.OrdinalIgnoreCase)))
+
+                if (!desired.Any(d =>
+                    d.Name.Equals(req.Name, StringComparison.OrdinalIgnoreCase)))
                 {
                     _context.ScholarshipRequirements.Remove(req);
                 }
@@ -98,11 +106,19 @@ namespace IskoLink.Controllers
 
             foreach (var d in desired)
             {
-                if (existing.Any(e => e.Name.Equals(d.Name, StringComparison.OrdinalIgnoreCase))) continue;
-                scholarship.Requirements.Add(new ScholarshipRequirement { Name = d.Name, ScholarshipId = id });
+                if (existing.Any(e =>
+                    e.Name.Equals(d.Name, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+
+                scholarship.Requirements.Add(new ScholarshipRequirement
+                {
+                    Name = d.Name,
+                    ScholarshipId = id
+                });
             }
 
             await _context.SaveChangesAsync();
+
             TempData["Success"] = "Scholarship updated.";
             return RedirectToAction(nameof(Index));
         }
@@ -114,7 +130,9 @@ namespace IskoLink.Controllers
                 .Include(s => s.Applications)
                 .ThenInclude(a => a.Applicant)
                 .FirstOrDefaultAsync(s => s.ScholarshipId == id);
+
             if (scholarship == null) return NotFound();
+
             return View(scholarship);
         }
 
@@ -122,11 +140,18 @@ namespace IskoLink.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleActive(int id)
         {
-            var scholarship = await _context.ListedScholarships.FirstOrDefaultAsync(s => s.ScholarshipId == id);
+            var scholarship = await _context.ListedScholarships
+                .FirstOrDefaultAsync(s => s.ScholarshipId == id);
+
             if (scholarship == null) return NotFound();
+
             scholarship.IsActive = !scholarship.IsActive;
             await _context.SaveChangesAsync();
-            TempData["Success"] = scholarship.IsActive ? "Scholarship reactivated." : "Scholarship deactivated/closed.";
+
+            TempData["Success"] = scholarship.IsActive
+                ? "Scholarship reactivated."
+                : "Scholarship deactivated/closed.";
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -135,19 +160,28 @@ namespace IskoLink.Controllers
         {
             var rows = await _context.Scholarships.AsNoTracking()
                 .Where(s => s.IsDeleted)
-                .OrderByDescending(s => s.DeletedAtUtc).ThenByDescending(s => s.ScholarshipId)
-                .Select(s => new DeletedScholarshipRow(s.Name, s.Provider, s.Deadline,
-                    s.Requirements.Count, s.Applications.Count(a => a.Status == ApplicationStatus.Draft),
-                    s.Applications.Count(a => a.Status != ApplicationStatus.Draft), s.DeletedAtUtc))
+                .OrderByDescending(s => s.DeletedAtUtc)
+                .ThenByDescending(s => s.ScholarshipId)
+                .Select(s => new DeletedScholarshipRow(
+                    s.Name,
+                    s.Provider,
+                    s.Deadline,
+                    s.Requirements.Count,
+                    s.Applications.Count(a => a.Status == ApplicationStatus.Draft),
+                    s.Applications.Count(a => a.Status != ApplicationStatus.Draft),
+                    s.DeletedAtUtc))
                 .ToListAsync();
+
             return View(rows);
         }
 
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            var scholarship = await _context.ListedScholarships.AsNoTracking()
+            var scholarship = await _context.ListedScholarships
+                .AsNoTracking()
                 .FirstOrDefaultAsync(s => s.ScholarshipId == id);
+
             if (scholarship == null) return NotFound();
 
             return View(scholarship);
@@ -167,6 +201,7 @@ namespace IskoLink.Controllers
             TempData["Success"] = removed > 0
                 ? "Scholarship moved to Deleted scholarships."
                 : "This scholarship has already been removed.";
+
             return RedirectToAction(nameof(Index));
         }
     }

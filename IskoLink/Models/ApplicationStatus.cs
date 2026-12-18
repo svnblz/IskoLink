@@ -1,3 +1,4 @@
+
 namespace IskoLink.Models;
 
 public static class ApplicationStatus

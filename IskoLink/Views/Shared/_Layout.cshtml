@@ -1,55 +1,71 @@
-﻿<!DOCTYPE html>
+﻿@using IskoLink.Models
+@using IskoLink.ViewModels
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - IskoLink</title>
+
+    <script>
+        (function () {
+            var t = localStorage.getItem('iskolink-theme');
+            if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        })();
+    </script>
+
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/IskoLink.styles.css" asp-append-version="true" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true">
 </head>
+
 <body class="@(User.IsInRole(Roles.Admin) ? "console" : "")">
     <header>
-<<<<<<< Updated upstream
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">IskoLink</a>
-=======
         <nav class="navbar navbar-expand-lg brand-bar @(User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Admin) ? "admin-brand-bar" : ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "home-brand-bar" : "") box-shadow mb-3">
             <div class="container">
                 <a class="navbar-brand brand-mark" asp-area="" asp-controller="Home" asp-action="Index">IskoLink</a>
->>>>>>> Stashed changes
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-<<<<<<< Updated upstream
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-=======
+
                 <div id="navbarSupportedContent" class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
                     <ul class="navbar-nav me-auto">
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Admin" asp-action="Index">Dashboard</a>
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                                   asp-controller="Admin" asp-action="Index">Dashboard</a>
                             </li>
+
                             <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminScholarships" && ViewContext.RouteData.Values["action"]?.ToString() != "Messages" ? "active" : "")" asp-controller="AdminScholarships" asp-action="Index">Scholarships</a>
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminScholarships" && ViewContext.RouteData.Values["action"]?.ToString() != "Messages" ? "active" : "")"
+                                   asp-controller="AdminScholarships" asp-action="Index">Scholarships</a>
                             </li>
+
                             <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminApplications" && ViewContext.RouteData.Values["action"]?.ToString() != "Messages" ? "active" : "")" asp-controller="AdminApplications" asp-action="Index">Applications</a>
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminApplications" && ViewContext.RouteData.Values["action"]?.ToString() != "Messages" ? "active" : "")"
+                                   asp-controller="AdminApplications" asp-action="Index">Applications</a>
                             </li>
-                            @foreach (var section in new[]{"Students","Reports","Activity logs","Settings"})
+
+                            @foreach (var workspaceItem in new[] { "Students", "Reports", "Activity logs", "Settings" })
                             {
-                                <li class="nav-item"><a class="nav-link @(ViewData["Title"]?.ToString() == section ? "active" : "")" asp-controller="Admin" asp-action="Workspace" asp-route-section="@(section)">@(section)</a></li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewData["Title"]?.ToString() == workspaceItem ? "active" : "")"
+                                       asp-controller="Admin"
+                                       asp-action="Workspace"
+                                       asp-route-section="@workspaceItem">
+                                        @workspaceItem
+                                    </a>
+                                </li>
                             }
 
                             <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Messages" ? "active" : "")" asp-controller="Admin" asp-action="Messages">Help messages</a>
+                                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Messages" ? "active" : "")"
+                                   asp-controller="Admin" asp-action="Messages">Help messages</a>
                             </li>
                         }
                         else
@@ -58,68 +74,95 @@
                                 <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
                             </li>
                         }
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
                     </ul>
+
                     <ul class="navbar-nav align-items-center gap-3">
->>>>>>> Stashed changes
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
+
     <div class="container">
-<<<<<<< Updated upstream
-        <main role="main" class="pb-3">
-=======
         @if (User.IsInRole(Roles.Admin))
         {
             <div class="admin-tools">
-                @if (Model is IskoLink.ViewModels.AdminDashboardViewModel dashboard)
+                @if (Model is AdminDashboardViewModel dashboard)
                 {
                     @if (dashboard.NextDeadline is { } next)
                     {
-                        <a class="deadline-link" asp-controller="AdminScholarships" asp-action="Details" asp-route-id="@next.Id">Next deadline · @next.Name / @next.Deadline?.ToString("d MMM")</a>
+                        <a class="deadline-link"
+                           asp-controller="AdminScholarships"
+                           asp-action="Details"
+                           asp-route-id="@next.Id">
+                            Next deadline · @next.Name / @next.Deadline?.ToString("d MMM")
+                        </a>
                     }
-                    else { <span class="deadline-link">No upcoming deadlines</span> }
-                    <a class="returned-link" asp-controller="Admin" asp-action="Workspace" asp-route-section="Reports" asp-fragment="returned">Returned documents · @dashboard.ReturnedDocuments</a>
+                    else
+                    {
+                        <span class="deadline-link">No upcoming deadlines</span>
+                    }
+
+                    <a class="returned-link"
+                       asp-controller="Admin"
+                       asp-action="Workspace"
+                       asp-route-section="Reports"
+                       asp-fragment="returned">
+                        Returned documents · @dashboard.ReturnedDocuments
+                    </a>
                 }
-                <a asp-controller="Admin" asp-action="Workspace" asp-route-section="Alerts"><img src="~/images/bell.svg" width="18" alt=""> Alerts @((Model as IskoLink.ViewModels.AdminDashboardViewModel)?.PendingApplications)</a>
-                <a asp-controller="Admin" asp-action="Workspace" asp-route-section="Settings">Admin profile</a>
+
+                <a asp-controller="Admin"
+                   asp-action="Workspace"
+                   asp-route-section="Alerts">
+                    <img src="~/images/bell.svg" width="18" alt=""> Alerts @((Model as AdminDashboardViewModel)?.PendingApplications)
+                </a>
+
+                <a asp-controller="Admin"
+                   asp-action="Workspace"
+                   asp-route-section="Settings">Admin profile</a>
             </div>
         }
+
         <main role="main" class="pb-4" data-controller="@ViewContext.RouteData.Values["controller"]">
             @if (TempData["Success"] != null)
             {
                 <div class="alert alert-soft-success py-2">@TempData["Success"]</div>
             }
+
             @if (TempData["Error"] != null)
             {
                 <div class="alert alert-soft-danger py-2">@TempData["Error"]</div>
             }
->>>>>>> Stashed changes
+
             @RenderBody()
         </main>
     </div>
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - IskoLink - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - IskoLink -
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
+
     <dialog id="admin-confirm">
         <h2>Confirm changes</h2>
-        <form method="dialog"><button class="btn btn-outline-maroon" value="no">Cancel</button>
-            <button class="btn btn-maroon" value="yes">Confirm</button></form>
+        <form method="dialog">
+            <button class="btn btn-outline-maroon" value="no">Cancel</button>
+            <button class="btn btn-maroon" value="yes">Confirm</button>
+        </form>
     </dialog>
+
     <script defer src="~/js/console.js" asp-append-version="true"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

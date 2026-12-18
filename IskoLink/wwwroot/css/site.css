@@ -1,7 +1,3 @@
-<<<<<<< Updated upstream
-html {
-  font-size: 14px;
-=======
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -12,7 +8,12 @@ html {
   --ink: #3b1f28;
   --muted: #7a5a63;
   --border: #ead7d9;
->>>>>>> Stashed changes
+}
+
+html {
+  font-size: 14px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -25,25 +26,19 @@ html {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
   margin-bottom: 60px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
   text-align: end;
 }
 
-<<<<<<< Updated upstream
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
-=======
 /* Cards / panels */
 .page-hero {
   background: linear-gradient(135deg, var(--maroon) 0%, #a12a45 100%);
@@ -607,4 +602,3 @@ body.admin-login-page {
 [data-theme=dark] .admin-login-page:has(#RegistrationKey) .admin-login-photo-overlay {background:linear-gradient(#17162266,#26172488,#1a101add)}
 [data-theme=dark] .admin-login-page:has(#RegistrationKey) .admin-password-wrap input:not(:focus) {background:var(--card);border-color:#56565d}
 [data-theme=dark] .admin-login-page .text-danger {color:#f87171!important}
->>>>>>> Stashed changes

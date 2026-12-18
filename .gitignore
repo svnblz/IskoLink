@@ -361,3 +361,13 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Generated session/build files
+session-state/
+
+# Build outputs
+bin/
+obj/
+
+# Private applicant documents
+PrivateUploads/

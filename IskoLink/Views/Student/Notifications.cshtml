@@ -1,0 +1,35 @@
+﻿@model IskoLink.ViewModels.Inbox
+@{
+    ViewData["Title"] = "Notifications";
+    var actions = Model.Items.Where(n => n.Category == "Action needed").ToList();
+}
+<div class="row">
+    <div><h1>Notifications</h1><p>Updates on your applications, deadlines, and documents.</p></div>
+    <form asp-action="Read" method="post"><button class="outline">Mark all as read</button></form>
+</div>
+<div class="filters">
+    @foreach (var f in new[]{"All","Unread","Action needed","Status updates","Scholarships"}) { <button data-filter="@f">@f</button> }
+</div>
+<div class="columns">
+    <section class="panel">
+        @foreach (var n in Model.Items)
+        {
+            var unread = Model.ReadAt == null || n.Date > Model.ReadAt;
+            <div class="row line" data-tags="@n.Category|@(unread ? "Unread" : "")">
+                <div><b>@(unread ? "● " : "")@n.Title</b><p>@n.Text</p><small>@n.Date.ToString("d MMM yyyy")</small></div>
+                <a class="btn outline" asp-action="@(n.ApplicationId == null ? "Scholarships" : "Upload")" asp-route-id="@n.ApplicationId">View</a>
+            </div>
+        }
+        <p hidden id="empty">No notifications to show.</p>
+    </section>
+    <aside>
+        <section class="panel wine"><small>NEEDS YOUR ATTENTION</small><h2>@actions.Count items</h2>
+            <a asp-action="Applications" class="btn">Go to applications</a>
+        </section>
+        <section class="panel" data-settings="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">
+            <h3>Notification settings</h3><p>Show on this device</p>
+            @foreach (var category in new[]{"Status updates","Action needed","Scholarships"})
+            { <label class="row">@category<input type="checkbox" value="@category" checked></label> }
+        </section>
+    </aside>
+</div>

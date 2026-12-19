@@ -1,0 +1,52 @@
+﻿@{
+    ViewData["Title"] = "Help center";
+    var topics = new[] {
+        ("start", "Getting started", "Who can apply for a scholarship?", "Check program eligibility in Scholarships. Create a student account and complete your profile to apply."),
+        ("apply", "Applying for a scholarship", "Can I edit my application?", "Open My applications to continue a draft. You can replace documents while an application is pending."),
+        ("documents", "Documents and uploads", "What is the file size limit?", "Upload one PDF, JPG or PNG per requirement. Each file must be 5 MB or smaller."),
+        ("deadlines", "Deadlines and status", "How will I know my application status?", "Check My applications for deadlines, missing documents and decisions. Submit before the closing date."),
+        ("account", "Account and profile", "How do I reset my password?", "If you know your current password, open Student account and choose Change password. For lost access, contact the scholarship office."),
+        ("privacy", "Privacy and data", "What information should I share?", "Only upload requested documents. Never include your password in a help request."),
+        ("documents", "Documents and uploads", "What if my document is returned?", "Read the reviewer’s remarks. Replace the file if the application is still pending. Otherwise contact the scholarship office.")
+    };
+}
+<section class="panel wine center help">
+    <h1>How can we help?</h1>
+    <p>Search answers about applying, documents, deadlines, and your account.</p>
+    <form id="search" class="row"><input aria-label="Search answers" type="search" placeholder="Search, for example: file size, deadline, returned document"><button>Search</button></form>
+    Popular
+    @foreach (var term in new[]{"File size limit","Returned","Password","Deadlines"}) { <button data-term="@term">@term</button> }
+</section>
+<div class="topics">
+    @foreach (var t in topics.Take(6)) { <button class="panel" data-term="@t.Item2"><span class="topic-icon" aria-hidden="true" style="--icon:url('@Url.Content($"~/images/{t.Item1}.svg")')"></span>@t.Item2</button> }
+</div>
+<div class="columns">
+    <section class="panel" id="answers">
+        <h2>Frequently asked questions</h2>
+        @foreach (var t in topics)
+        {
+            <details class="line" data-topic="@t.Item2" open="@(t == topics[0])"><summary>@t.Item3</summary><p>@t.Item4</p></details>
+        }
+        <div id="empty" hidden><h3>No results found</h3><p>Try a shorter search or send us a message.</p><button data-term="">Clear search</button></div>
+    </section>
+    <aside>
+        <section class="panel"><h3>Still need help?</h3><p>Contact the scholarship office about your application or account.</p></section>
+        <section class="panel" id="contact">
+            @if (TempData["Sent"] != null)
+            {
+                <h3 role="status">Message sent</h3><p>Your message is in the admin inbox.</p><a asp-action="Help">Send another message</a>
+            }
+            else if (User.IsInRole(Roles.Applicant))
+            {
+                <form method="post" asp-action="Contact">
+                    <h3>Send us a message</h3>
+                    <label>Topic<select name="topic">@foreach (var t in topics.Take(6)) { <option>@t.Item2</option> }</select></label>
+                    <label>Message<textarea name="message" rows="6" required maxlength="2000" placeholder="Tell us more about your inquiry"></textarea></label>
+                    <button class="wide">Send message</button>
+                </form>
+            }
+            else if (User.IsAdmin()) { <a asp-controller="Admin" asp-action="Messages">View messages</a> }
+            else { <a asp-action="Login" asp-route-returnUrl="@Url.Action("Help")">Log in to send us a message</a> }
+        </section>
+    </aside>
+</div>

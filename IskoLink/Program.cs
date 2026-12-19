@@ -1,4 +1,3 @@
-
 using IskoLink.Data;
 using IskoLink.Models;
 using Microsoft.AspNetCore.Identity;
@@ -14,23 +13,34 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // IDENTITY CONFIGURATION
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    // Password requirements
     options.Password.RequiredLength = 8;
     options.Password.RequireDigit = true;
     options.Password.RequireUppercase = true;
     options.Password.RequireLowercase = true;
     options.Password.RequireNonAlphanumeric = true;
-
-    // Account requirements
     options.User.RequireUniqueEmail = true;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+// IDENTITY COOKIE PATHS
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.LogoutPath = "/Account/Logout";
+});
+
 // MVC
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// DATABASE SEEDING
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    await DbSeeder.SeedAsync(scope.ServiceProvider);
+}
 
 // HTTP REQUEST PIPELINE
 if (!app.Environment.IsDevelopment())
@@ -41,7 +51,6 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-
 app.UseAuthentication();
 app.UseAuthorization();
 

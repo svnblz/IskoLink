@@ -1,0 +1,84 @@
+@using IskoLink.ViewModels
+@model ProfileFields
+@{
+    ViewData["Title"] = "Student account";
+    var titles = new[]{"Personal information","School information","Household information","Saved documents","Account settings"};
+    var apps = (List<Application>)ViewBag.Apps;
+    var missing = Model.MissingFields().ToArray();
+    var total = 3 + ProfileFields.RequiredDetails.Length;
+    var percent = (total - missing.Length) * 100 / total;
+}
+<h1>Student account</h1>
+<p>Complete all fields except those marked optional before uploading scholarship documents. You can save your progress at any time.</p>
+<partial name="_DocumentView" />
+<div class="profile">
+    <aside class="panel">
+        @for (int i=0; i<titles.Length; i++) { <a href="#section-@i">@titles[i]</a> }
+    </aside>
+    <div>
+        <form method="post" asp-action="Profile" enctype="multipart/form-data">
+            <input asp-for="ApplicationId" type="hidden" />
+            <section class="panel">
+                <div class="row">
+                    @if (ViewBag.Photo) { <img class="avatar" src="@Url.Action("Photo")" alt="Profile"> }
+                    else { <span class="avatar wine">@(string.IsNullOrEmpty(Model.FirstName) ? "?" : Model.FirstName[..1])@(string.IsNullOrEmpty(Model.LastName) ? "" : Model.LastName[..1])</span> }
+                    <div class="grow"><h3>@Model.FirstName @Model.LastName</h3>@ViewBag.Email · @Model.StudentNumber</div>
+                    <label>Photo (optional)<input type="file" name="photo" accept="image/jpeg,image/png"></label>
+                </div>
+                <p>Profile completeness · @percent%</p>
+                <progress value="@percent" max="100" aria-label="Profile completeness"></progress>
+                @if (missing.Length > 0)
+                {
+                    <details><summary>@missing.Length required fields remaining</summary>
+                        <p>@string.Join(", ", missing)</p>
+                    </details>
+                }
+                <div asp-validation-summary="All" role="alert"></div>
+            </section>
+            @for (int i=0; i<3; i++)
+            {
+                <section class="panel" id="section-@i">
+                    <div class="row"><h2>@titles[i]</h2><button>Save changes</button></div>
+                    <div class="fields">
+                        @if (i == 0)
+                        {
+                            <label>Email address<input type="email" readonly value="@ViewBag.Email"></label>
+                            <label>Age<input readonly value="@ViewBag.Age" placeholder="Calculated from date of birth"></label>
+                            <label>Last name<input asp-for="LastName" required maxlength="100"></label>
+                            <label>First name<input asp-for="FirstName" required maxlength="100"></label>
+                        }
+                        @if (i == 1)
+                        {
+                            <label>Student ID number<input asp-for="StudentNumber" maxlength="20"></label>
+                        }
+                        @foreach (var field in ProfileFields.Sections[i])
+                        {
+                            <label>@field@(ProfileFields.Optional(field) ? " (optional)" : "")<input name="Details[@field]" type="@(field == "Date of birth" ? "date" : "text")" value="@Model.Details.GetValueOrDefault(field)" maxlength="200"></label>
+                        }
+                    </div>
+                </section>
+            }
+        </form>
+        <section class="panel" id="section-3">
+            <h2>Saved documents</h2>
+            @if (!apps.Any()) { <p>Documents will appear here when you start an application.</p> }
+            @foreach (var app in apps)
+            {
+                <div class="line">
+                    <a asp-action="Upload" asp-route-id="@app.ApplicationId">@app.Scholarship.Name · View requirements</a>
+                    @foreach (var doc in app.Documents) { <p><a data-preview asp-controller="ApplicantApplications" asp-action="MyDocument" asp-route-documentId="@doc.DocumentId">@doc.FileName</a></p> }
+                </div>
+            }
+        </section>
+        <form class="panel" id="section-4" method="post" asp-action="Password">
+            <h2>Account settings</h2>
+            <p>Login email · @ViewBag.Email</p>
+            <a asp-action="Notifications">Notification settings</a>
+            <div class="fields">
+                <label>Current password<input type="password" name="currentPassword" required autocomplete="current-password"></label>
+                <label>New password<input type="password" name="newPassword" required autocomplete="new-password"></label>
+            </div>
+            <button>Change password</button>
+        </form>
+    </div>
+</div>

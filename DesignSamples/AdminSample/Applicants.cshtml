@@ -1,0 +1,45 @@
+@model List<IskoLink.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Applicants";
+    var query = ViewData["Query"] as string;
+    var tiles = new[] { "t1", "t2", "t3" };
+}
+
+<div class="card">
+    <div class="ph">
+        <h2>All applicants</h2>
+        <span class="chip m">@Model.Count</span>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(query))
+    {
+        <div class="ph" style="padding-top:0"><span class="sub">Showing results for &ldquo;@query&rdquo; &middot; <a href="@Url.Action("Applicants")" style="color:#800020">Clear</a></span></div>
+    }
+
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr><th>Applicant</th><th>Username</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="3" class="empty">No applicants found.</td></tr>
+                }
+                else
+                {
+                    for (int i = 0; i < Model.Count; i++)
+                    {
+                        var email = Model[i].Email ?? "";
+                        var letter = string.IsNullOrEmpty(email) ? "?" : email.Substring(0, 1).ToUpper();
+                        <tr>
+                            <td><span class="tile @tiles[i % 3]">@letter</span>@email</td>
+                            <td>@Model[i].UserName</td>
+                            <td><span class="chip g">Active</span></td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

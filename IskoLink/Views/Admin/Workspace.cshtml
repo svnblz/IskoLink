@@ -1,0 +1,60 @@
+@model List<Application>
+@{
+    var section = ViewData["Title"]?.ToString();
+}
+<section class="workspace" data-admin="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">
+    <small>ISKOLINK &nbsp; / &nbsp; ADMINISTRATION</small>
+    <h1>@(section)</h1>
+    @if (section == "Settings")
+    {
+        <partial name="_Settings" model="(ApplicationUser)ViewBag.Admin" />
+    }
+    else if (section == "Students")
+    {
+        var students = (IList<ApplicationUser>)ViewData["Students"]!;
+        var applications = Model.ToLookup(a => a.ApplicantId);
+        @if (!students.Any()) { <p>No students registered yet.</p> }
+        @foreach (var student in students.OrderBy(s => s.LastName))
+        {
+            <details>
+                <summary>@student.FirstName @student.LastName · @student.StudentNumber <b>View profile →</b></summary>
+                <p>@student.Email · @applications[student.Id].Count() submitted</p>
+                @foreach (var a in applications[student.Id])
+                {
+                    <p><a asp-controller="AdminApplications" asp-action="Details" asp-route-id="@a.ApplicationId">@a.Scholarship.Name · @a.Status →</a></p>
+                }
+            </details>
+        }
+    }
+    else if (section == "Reports")
+    {
+        <partial name="_Reports" model="Model" />
+    }
+    else
+    {
+        @if (section == "Alerts")
+        {
+            <p id="no-alerts">No alerts match your preferences.</p>
+            @foreach (var listing in ((List<Scholarship>)ViewBag.Programs).Where(s => s.IsActive && s.Deadline >= DateTime.UtcNow && s.Deadline <= DateTime.UtcNow.AddDays(30)))
+            {
+                <article data-alert="deadline">
+                    <small>Deadline · @listing.Deadline?.ToString("d MMM yyyy")</small>
+                    <h3>@listing.Name</h3>
+                    <a asp-controller="AdminScholarships" asp-action="Details" asp-route-id="@listing.ScholarshipId">View scholarship →</a>
+                </article>
+            }
+        }
+        else if (!Model.Any()) { <p>No matching applications.</p> }
+        @foreach (var a in Model)
+        {
+            var updated = a.Documents.Any(d => d.UploadedAt > a.DateSubmitted);
+            <article data-alert="@(section == "Alerts" ? (updated ? "updated" : "new") : null)">
+                @if (section == "Alerts") { <h3>@(updated ? "Resubmitted files" : "New application")</h3> }
+                <small>@((a.ReviewedAt ?? a.DateSubmitted).ToString("d MMM yyyy HH:mm")) · @a.Status</small>
+                <h3>@a.Applicant.FirstName @a.Applicant.LastName</h3>
+                <p>@a.Scholarship.Name</p>
+                <a asp-controller="AdminApplications" asp-action="Details" asp-route-id="@a.ApplicationId">Review application →</a>
+            </article>
+        }
+    }
+</section>

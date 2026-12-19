@@ -1,0 +1,19 @@
+.isko-logo {
+    display:block;
+    width:clamp(126px, 10vw, 158px);
+    height:auto;
+    aspect-ratio:1562/593;
+    flex:none;
+}
+.isko-logo .logo-main {flood-color:#70132c}
+.isko-logo .logo-gold {flood-color:#b86a00}
+[data-theme=dark] .isko-logo .logo-main,
+.admin-login-photo-brand .logo-main {flood-color:#fff}
+[data-theme=dark] .isko-logo .logo-gold,
+.admin-login-photo-brand .logo-gold {flood-color:#ffba08}
+.admin-login-brand .isko-logo {width:min(190px,100%)}
+.admin-login-photo-brand .isko-logo {width:min(220px,100%);filter:drop-shadow(0 2px 5px #24000db3)}
+footer .isko-logo {width:118px}
+@media(max-width:480px) {
+    .navbar-brand .isko-logo {width:110px}
+}

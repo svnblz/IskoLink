@@ -1,0 +1,70 @@
+@model List<Scholarship>
+@{
+    string mode = ViewBag.Mode;
+    string? course = ViewBag.Course;
+    var apps = (List<Application>)ViewBag.Apps;
+    ViewData["Title"] = mode switch {
+        "saved" => "Saved scholarships", "recommended" => "Recommended for you",
+        "eligibility" => "Eligibility check", "details" => "Scholarship details", _ => "Deadline calendar"
+    };
+    bool Matches(Scholarship s) => !string.IsNullOrWhiteSpace(course) &&
+        (s.Name + " " + s.Description + " " + s.Category).Contains(course, StringComparison.OrdinalIgnoreCase);
+    var items = mode == "recommended" ? Model.Where(s => !apps.Any(a => a.ScholarshipId == s.ScholarshipId))
+        .OrderByDescending(Matches).Take(5).ToList() : Model;
+}
+<partial name="_ServiceNav" />
+@if (mode == "recommended")
+{
+    <p>Programs mentioning your course appear first, followed by other upcoming opportunities.</p>
+}
+<div id="directory" data-owner="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">
+    <input hidden type="search"><input hidden type="checkbox" checked="@(mode=="saved")">
+    <output aria-live="polite"></output>
+</div>
+<section class="directory service-list @mode">
+    @foreach (var item in items)
+    {
+        var app = apps.FirstOrDefault(a => a.ScholarshipId == item.ScholarshipId);
+        <article class="panel" data-id="@item.ScholarshipId">
+            <div class="row">
+                <div><small>@(item.Deadline?.ToString("MMM d, yyyy") ?? "Rolling")</small>
+                <h3>@item.Name</h3></div>
+                @if (mode is not ("details" or "eligibility"))
+                {
+                    <a asp-action="Explore" asp-route-mode="details" asp-route-id="@item.ScholarshipId">View details →</a>
+                }
+            </div>
+            @if (mode == "recommended") { <p>@(Matches(item) ? $"Mentions {course}" : item.Provider) · @item.Benefit</p> }
+            @if (mode is "details" or "eligibility")
+            {
+                <p>@item.Provider · @item.Category</p>
+                <p>@item.Description</p>
+                <h3>@item.Benefit</h3>
+                @if (mode == "eligibility")
+                {
+                    <p>Course · @(course ?? "Not provided") &nbsp; GWA · @(ViewBag.Gwa ?? "Not provided")</p>
+                    <p>Compare your profile with the requirements below. The provider makes the final eligibility decision.</p>
+                    <a asp-action="Profile">Edit profile →</a>
+                }
+                <h3>Requirements</h3>
+                @foreach (var requirement in item.Requirements)
+                {
+                    <label class="line"><input type="checkbox"> @requirement.Name @requirement.Description</label>
+                }
+                <div class="filters">
+                    @if (app != null)
+                    {
+                        <a class="btn" asp-action="Upload" asp-route-id="@app.ApplicationId">@(app.Status == ApplicationStatus.Draft ? "Continue application" : "View status")</a>
+                    }
+                    else
+                    {
+                        <form asp-action="Start" asp-route-id="@item.ScholarshipId" method="post"><button>Apply now →</button></form>
+                    }
+                    @if (mode == "details") { <a class="btn outline" asp-action="Explore" asp-route-mode="eligibility" asp-route-id="@item.ScholarshipId">Check eligibility</a> }
+                </div>
+            }
+            @if (mode != "calendar") { <button class="link" data-save>Save scholarship</button> }
+        </article>
+    }
+</section>
+<script defer src="~/js/directory.js" asp-append-version="true"></script>

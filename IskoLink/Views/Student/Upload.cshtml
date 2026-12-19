@@ -1,0 +1,136 @@
+﻿@model Application
+@{
+    var draft = Model.Status == ApplicationStatus.Draft;
+    var editable = draft || Model.Status == ApplicationStatus.Pending;
+    var requirements = Model.Scholarship.Requirements;
+    var missing = requirements.Count(r => !Model.Documents.Any(d => d.RequirementId == r.RequirementId));
+    var statusClass = Model.Status switch
+    {
+        ApplicationStatus.Draft => "draft",
+        ApplicationStatus.Pending or ApplicationStatus.UnderReview => "pending",
+        ApplicationStatus.Approved => "approved",
+        ApplicationStatus.Rejected => "rejected",
+        ApplicationStatus.Cancelled => "withdrawn",
+        _ => "pending"
+    };
+    var statusText = Model.Status == ApplicationStatus.Cancelled ? "Withdrawn" : Model.Status == ApplicationStatus.Pending ? "Submitted" : Model.Status;
+    ViewData["Title"] = editable ? "Application documents" : "Application details";
+}
+<div class="document-page">
+    <div class="document-breadcrumb"><a asp-action="Applications">My applications</a><span aria-hidden="true">/</span><span>Application documents</span></div>
+    <header class="document-heading">
+        <div class="document-title-line">
+            <div>
+                <small class="eyebrow">@Model.Scholarship.Provider</small>
+                <h1>@Model.Scholarship.Name</h1>
+                <p class="lede">@Model.Scholarship.Provider <span aria-hidden="true">·</span> Deadline @(Model.Scholarship.Deadline?.ToString("d MMM yyyy") ?? "Not set")</p>
+            </div>
+            <span class="document-status @statusClass">@statusText</span>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.AdminRemarks))
+        {
+            <p class="document-remarks">@Model.AdminRemarks</p>
+        }
+    </header>
+
+    <section class="document-alert @(missing == 0 ? "complete" : "")" role="status">
+        <strong>@Model.Documents.Count of @requirements.Count files attached <span aria-hidden="true">·</span> @(draft ? "Not submitted" : statusText)</strong>
+        <p>@(draft ? "Choose a file beside each missing document. Attaching a file saves it to your draft only." : "Your attached documents are listed below.")</p>
+    </section>
+
+    <section class="panel document-list" aria-labelledby="required-documents-title">
+        <div class="document-list-heading">
+            <h2 id="required-documents-title">Required documents</h2>
+            <small>PDF, JPG or PNG <span aria-hidden="true">·</span> Maximum 5 MB per file</small>
+        </div>
+        @if (requirements.Count == 0)
+        {
+            <p class="document-empty">No documents are required for this scholarship.</p>
+        }
+        @foreach (var r in requirements)
+        {
+            var doc = Model.Documents.FirstOrDefault(d => d.RequirementId == r.RequirementId);
+            <article class="document-row">
+                <div class="document-name">
+                    <img src="~/images/@(doc == null ? "missing" : "complete").png" alt="" />
+                    <div><h3>@r.Name</h3>@if (!string.IsNullOrWhiteSpace(r.Description)) { <p>@r.Description</p> }</div>
+                </div>
+                <div class="document-file">
+                    @if (doc != null)
+                    {
+                        <a class="file-link" data-preview asp-controller="ApplicantApplications" asp-action="MyDocument" asp-route-documentId="@doc.DocumentId">@doc.FileName</a>
+                    }
+                    else
+                    {
+                        <span>No file selected</span>
+                    }
+                </div>
+                <span class="document-file-status @(doc == null ? "missing" : "attached")">@(doc == null ? "Missing" : "Attached")</span>
+                <div class="document-action">
+                    @if (editable)
+                    {
+                        <button class="@(doc == null ? "" : "outline")" type="button" data-select="@r.RequirementId">@(doc == null ? "Choose file" : "Replace")</button>
+                    }
+                    else if (doc != null)
+                    {
+                        <span class="document-saved">Attached</span>
+                    }
+                </div>
+            </article>
+        }
+    </section>
+
+    @if (editable && requirements.Any())
+    {
+        <form id="upload" class="document-upload-form" asp-controller="ApplicantApplications" asp-action="Upload" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="applicationId" value="@Model.ApplicationId" />
+            <input type="hidden" name="requirementId" value="@requirements.First().RequirementId" />
+            <input type="file" required name="file" accept=".pdf,.jpg,.jpeg,.png" aria-label="Choose a document file" />
+            <button type="submit" tabindex="-1" aria-hidden="true">Upload document</button>
+            <p role="alert" aria-live="polite"></p>
+        </form>
+    }
+
+    <footer class="document-footer">
+        @if (draft)
+        {
+            <p>@(missing == 0 ? "All required files are attached. You can review your application." : $"{missing} more {(missing == 1 ? "file" : "files")} needed before review")</p>
+            <form id="submission" asp-action="Submit" asp-route-id="@Model.ApplicationId" method="post">
+                <a class="outline btn" asp-action="Applications">Save draft</a>
+                <button disabled="@(missing > 0 || !ScholarshipDeadline.IsOpen(Model.Scholarship, ScholarshipDeadline.Today))">Review application</button>
+            </form>
+        }
+        else
+        {
+            <a class="outline btn" asp-action="Timeline" asp-route-id="@Model.ApplicationId">View application timeline</a>
+        }
+    </footer>
+</div>
+<partial name="_DocumentView" />
+@if (draft)
+{
+    @if (TempData[$"SubmissionError-{Model.ApplicationId}"] is string error)
+    {
+        <dialog id="submission-error" role="alertdialog" aria-labelledby="submission-title" aria-describedby="submission-message">
+            <h2 id="submission-title">Application not submitted</h2>
+            <p id="submission-message">@error</p>
+            <form method="dialog"><button autofocus>Back to documents</button></form>
+        </dialog>
+        <noscript><p role="alert">@error</p></noscript>
+    }
+    <dialog id="review-application">
+        <small>REVIEW APPLICATION</small>
+        <h2>@Model.Scholarship.Name</h2>
+        <p>Check the documents before submitting.</p>
+        @foreach (var doc in Model.Documents)
+        {
+            <p>@doc.FileName</p>
+        }
+        <form method="dialog">
+            <button class="outline">Back</button>
+            <button form="submission" id="confirm-submit">Submit application</button>
+        </form>
+    </dialog>
+}
+
+

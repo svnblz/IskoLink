@@ -1,0 +1,6 @@
+﻿@model Application
+@{
+    var total = Model.Scholarship.Requirements.Count;
+}
+<div class="row"><b>Requirements uploaded</b><b>@Model.Documents.Count of @total</b></div>
+<progress aria-label="Requirements uploaded" max="@Math.Max(1,total)" value="@(total == 0 ? 1 : Model.Documents.Count)"></progress>

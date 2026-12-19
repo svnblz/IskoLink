@@ -1,0 +1,29 @@
+@model ApplicationUser
+<a asp-controller="Account" asp-action="RegisterAdmin">Create an admin account →</a>
+<details>
+    <summary>Administrator <b>Edit profile →</b></summary>
+    <p>@Model.Email</p>
+    <form asp-action="Settings" method="post">
+        <label>First name<input class="form-control" name="firstName" value="@Model.FirstName" required maxlength="100"></label>
+        <label>Last name<input class="form-control" name="lastName" value="@Model.LastName" required maxlength="100"></label>
+        <button name="task" value="profile">Save profile</button>
+    </form>
+</details>
+<details>
+    <summary>Password <b>Change →</b></summary>
+    <form asp-action="Settings" method="post">
+        <label>Current password<input type="password" autocomplete="current-password" class="form-control" name="currentPassword" required></label>
+        <label>New password<input type="password" autocomplete="new-password" class="form-control" name="newPassword" required minlength="8"></label>
+        <label>Confirm password<input type="password" autocomplete="new-password" class="form-control" name="confirmPassword" required minlength="8"></label>
+        <button name="task" value="password">Update password</button>
+    </form>
+</details>
+<details>
+    <summary>Notifications <b>Preferences →</b></summary>
+    <p>Choose what appears in Alerts on this device.</p>
+    <label><input type="checkbox" data-preference="new" checked> New applications</label>
+    <label><input type="checkbox" data-preference="updated" checked> Resubmitted files</label>
+    <label><input type="checkbox" data-preference="deadline" checked> Deadline reminders</label>
+</details>
+<button type="button" onclick="document.getElementById('themeToggle').click()">Switch light / dark mode</button>
+<a asp-action="Messages">Help messages →</a>

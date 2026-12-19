@@ -18,7 +18,7 @@
     @foreach (var term in new[]{"File size limit","Returned","Password","Deadlines"}) { <button data-term="@term">@term</button> }
 </section>
 <div class="topics">
-    @foreach (var t in topics.Take(6)) { <button class="panel" data-term="@t.Item2"><img src="~/images/@(t.Item1).svg" alt="">@t.Item2</button> }
+    @foreach (var t in topics.Take(6)) { <button class="panel" data-term="@t.Item2"><span class="topic-icon" aria-hidden="true" style="--icon:url('@Url.Content($"~/images/{t.Item1}.svg")')"></span>@t.Item2</button> }
 </div>
 <div class="columns">
     <section class="panel" id="answers">
@@ -45,7 +45,7 @@
                     <button class="wide">Send message</button>
                 </form>
             }
-            else if (User.IsInRole(Roles.Admin)) { <a asp-controller="Admin" asp-action="Messages">View messages</a> }
+            else if (User.IsAdmin()) { <a asp-controller="Admin" asp-action="Messages">View messages</a> }
             else { <a asp-action="Login" asp-route-returnUrl="@Url.Action("Help")">Log in to send us a message</a> }
         </section>
     </aside>

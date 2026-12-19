@@ -60,7 +60,10 @@
                     {
                         <a class="file-link" data-preview asp-controller="ApplicantApplications" asp-action="MyDocument" asp-route-documentId="@doc.DocumentId">@doc.FileName</a>
                     }
-                    else { <span>No file selected</span> }
+                    else
+                    {
+                        <span>No file selected</span>
+                    }
                 </div>
                 <span class="document-file-status @(doc == null ? "missing" : "attached")">@(doc == null ? "Missing" : "Attached")</span>
                 <div class="document-action">
@@ -68,7 +71,10 @@
                     {
                         <button class="@(doc == null ? "" : "outline")" type="button" data-select="@r.RequirementId">@(doc == null ? "Choose file" : "Replace")</button>
                     }
-                    else if (doc != null) { <span class="document-saved">Attached</span> }
+                    else if (doc != null)
+                    {
+                        <span class="document-saved">Attached</span>
+                    }
                 </div>
             </article>
         }
@@ -91,7 +97,7 @@
             <p>@(missing == 0 ? "All required files are attached. You can review your application." : $"{missing} more {(missing == 1 ? "file" : "files")} needed before review")</p>
             <form id="submission" asp-action="Submit" asp-route-id="@Model.ApplicationId" method="post">
                 <a class="outline btn" asp-action="Applications">Save draft</a>
-                <button disabled="@(missing > 0 || !Model.Scholarship.IsActive || Model.Scholarship.Deadline < DateTime.UtcNow)">Review application</button>
+                <button disabled="@(missing > 0 || !ScholarshipDeadline.IsOpen(Model.Scholarship, ScholarshipDeadline.Today))">Review application</button>
             </form>
         }
         else
@@ -103,11 +109,23 @@
 <partial name="_DocumentView" />
 @if (draft)
 {
+    @if (TempData[$"SubmissionError-{Model.ApplicationId}"] is string error)
+    {
+        <dialog id="submission-error" role="alertdialog" aria-labelledby="submission-title" aria-describedby="submission-message">
+            <h2 id="submission-title">Application not submitted</h2>
+            <p id="submission-message">@error</p>
+            <form method="dialog"><button autofocus>Back to documents</button></form>
+        </dialog>
+        <noscript><p role="alert">@error</p></noscript>
+    }
     <dialog id="review-application">
         <small>REVIEW APPLICATION</small>
         <h2>@Model.Scholarship.Name</h2>
         <p>Check the documents before submitting.</p>
-        @foreach (var doc in Model.Documents) { <p>@doc.FileName</p> }
+        @foreach (var doc in Model.Documents)
+        {
+            <p>@doc.FileName</p>
+        }
         <form method="dialog">
             <button class="outline">Back</button>
             <button form="submission" id="confirm-submit">Submit application</button>

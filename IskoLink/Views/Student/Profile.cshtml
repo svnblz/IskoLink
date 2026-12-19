@@ -4,11 +4,12 @@
     ViewData["Title"] = "Student account";
     var titles = new[]{"Personal information","School information","Household information","Saved documents","Account settings"};
     var apps = (List<Application>)ViewBag.Apps;
-    var filled = Model.Details.Count(p => !string.IsNullOrWhiteSpace(p.Value)) + new[]{ Model.FirstName, Model.LastName, Model.StudentNumber }.Count(s => !string.IsNullOrWhiteSpace(s));
-    var percent = filled * 100 / (3 + ProfileFields.Sections.Sum(s => s.Length));
+    var missing = Model.MissingFields().ToArray();
+    var total = 3 + ProfileFields.RequiredDetails.Length;
+    var percent = (total - missing.Length) * 100 / total;
 }
 <h1>Student account</h1>
-<p>Keep your information here once. Update your details as they change.</p>
+<p>Complete all fields except those marked optional before uploading scholarship documents. You can save your progress at any time.</p>
 <partial name="_DocumentView" />
 <div class="profile">
     <aside class="panel">
@@ -16,15 +17,22 @@
     </aside>
     <div>
         <form method="post" asp-action="Profile" enctype="multipart/form-data">
+            <input asp-for="ApplicationId" type="hidden" />
             <section class="panel">
                 <div class="row">
                     @if (ViewBag.Photo) { <img class="avatar" src="@Url.Action("Photo")" alt="Profile"> }
                     else { <span class="avatar wine">@(string.IsNullOrEmpty(Model.FirstName) ? "?" : Model.FirstName[..1])@(string.IsNullOrEmpty(Model.LastName) ? "" : Model.LastName[..1])</span> }
-                    <div class="grow"><h3>@Model.FirstName @Model.LastName</h3>@User.Identity?.Name · @Model.StudentNumber</div>
-                    <label>Change photo<input type="file" name="photo" accept="image/jpeg,image/png"></label>
+                    <div class="grow"><h3>@Model.FirstName @Model.LastName</h3>@ViewBag.Email · @Model.StudentNumber</div>
+                    <label>Photo (optional)<input type="file" name="photo" accept="image/jpeg,image/png"></label>
                 </div>
                 <p>Profile completeness · @percent%</p>
                 <progress value="@percent" max="100" aria-label="Profile completeness"></progress>
+                @if (missing.Length > 0)
+                {
+                    <details><summary>@missing.Length required fields remaining</summary>
+                        <p>@string.Join(", ", missing)</p>
+                    </details>
+                }
                 <div asp-validation-summary="All" role="alert"></div>
             </section>
             @for (int i=0; i<3; i++)
@@ -34,6 +42,8 @@
                     <div class="fields">
                         @if (i == 0)
                         {
+                            <label>Email address<input type="email" readonly value="@ViewBag.Email"></label>
+                            <label>Age<input readonly value="@ViewBag.Age" placeholder="Calculated from date of birth"></label>
                             <label>Last name<input asp-for="LastName" required maxlength="100"></label>
                             <label>First name<input asp-for="FirstName" required maxlength="100"></label>
                         }
@@ -43,7 +53,7 @@
                         }
                         @foreach (var field in ProfileFields.Sections[i])
                         {
-                            <label>@field<input name="Details[@field]" type="@(field == "Date of birth" ? "date" : "text")" value="@Model.Details.GetValueOrDefault(field)" maxlength="200"></label>
+                            <label>@field@(ProfileFields.Optional(field) ? " (optional)" : "")<input name="Details[@field]" type="@(field == "Date of birth" ? "date" : "text")" value="@Model.Details.GetValueOrDefault(field)" maxlength="200"></label>
                         }
                     </div>
                 </section>
@@ -62,7 +72,7 @@
         </section>
         <form class="panel" id="section-4" method="post" asp-action="Password">
             <h2>Account settings</h2>
-            <p>Login email · @User.Identity?.Name</p>
+            <p>Login email · @ViewBag.Email</p>
             <a asp-action="Notifications">Notification settings</a>
             <div class="fields">
                 <label>Current password<input type="password" name="currentPassword" required autocomplete="current-password"></label>

@@ -1,0 +1,55 @@
+﻿@model IReadOnlyList<IskoLink.ViewModels.DeletedScholarshipRow>
+@{
+    ViewData["Title"] = "Deleted scholarships";
+}
+<div class="admin-page deletion-history">
+    <div class="admin-welcome flex-wrap gap-3 align-items-start">
+        <div>
+            <p class="admin-eyebrow">IskoLink Administration</p>
+            <h1 class="admin-title">Deleted scholarships</h1>
+            <p class="admin-subtitle">Review removed listings and their application counts.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-maroon">Back to scholarships</a>
+    </div>
+    <section class="panel">
+        <div class="panel-header">
+            <h2 id="history-title">Deletion history</h2>
+            <span class="small-muted">@Model.Count total</span>
+        </div>
+        @if (Model.Count == 0)
+        {
+            <p class="empty-state mb-0">No deleted scholarships yet.</p>
+        }
+        else
+        {
+            <table aria-labelledby="history-title">
+                <thead>
+                    <tr>
+                        <th scope="col">Scholarship</th>
+                        <th scope="col">Provider</th>
+                        <th scope="col">Deadline</th>
+                        <th scope="col">Drafts</th>
+                        <th scope="col">Applications</th>
+                        <th scope="col">Deleted on</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    var deletedOn = item.DeletedAtUtc?.AddHours(8);
+                    <tr>
+                        <th scope="row">@item.Name
+                            <small>@item.Requirements @(item.Requirements == 1 ? "requirement" : "requirements")</small>
+                        </th>
+                        <td data-label="Provider">@item.Provider</td>
+                        <td data-label="Deadline">@(item.Deadline?.ToString("MMM dd, yyyy") ?? "Rolling")</td>
+                        <td data-label="Drafts">@item.Drafts</td>
+                        <td data-label="Applications">@item.Applications</td>
+                        <td data-label="Deleted on">@(deletedOn?.ToString("d MMM yyyy") ?? "Date unavailable")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>

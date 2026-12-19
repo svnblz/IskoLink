@@ -12,10 +12,15 @@
     <link rel="stylesheet" href="~/css/student.css" asp-append-version="true">
     <script defer src="~/js/student.js" asp-append-version="true"></script>
 <partial name="_Appearance" />
+    @if (page == "Register")
+    {
+        <link rel="stylesheet" href="~/css/password-guide.css" asp-append-version="true">
+    }
+    <link rel="stylesheet" href="~/css/logo.css" asp-append-version="true" />
 </head>
-<body class="@(page is "Help" or "Notifications" or "Profile" ? "compact" : "")" data-page="@(page)">
+<body class="@(page == "Notifications" ? "compact" : "")" data-page="@(page)">
 <nav>
-    <a class="brand" asp-controller="Home" asp-action="Index">IskoLink</a>
+    <a class="brand" asp-controller="Home" asp-action="Index"><partial name="_IskoLogo" /></a>
     <a class="@(page == "Home" ? "active" : "")" asp-controller="@(student ? "Student" : "Home")" asp-action="@(student ? "Home" : "Index")">Home</a>
     <a asp-controller="Student" asp-action="Scholarships" class="@(page is "Scholarships" or "Explore" ? "active" : "")">Scholarships</a>
     @if (student)
@@ -26,7 +31,7 @@
         <a class="push @(page=="Notifications" ? "active" : "")" asp-controller="Student" asp-action="Notifications"><img src="~/images/bell.svg" alt="Notifications"></a>
         <a asp-controller="Student" asp-action="Profile" class="@(page == "Profile" ? "active" : "")">Student account</a>
     }
-    else if (User.IsInRole(Roles.Admin))
+    else if (User.IsAdmin())
     {
         <a class="push" asp-controller="Admin" asp-action="Index">Dashboard</a>
     }

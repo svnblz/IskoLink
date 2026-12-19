@@ -1,0 +1,13 @@
+@model IskoLink.ViewModels.StudentRegistration
+<div class="fields">
+    <label>First name<input asp-for="FirstName" autocomplete="given-name" maxlength="100" required></label>
+    <label>Last name<input asp-for="LastName" autocomplete="family-name" maxlength="100" required></label>
+    <label>Age<input asp-for="Age" type="number" min="1" max="120" required></label>
+    <label>Sex<select asp-for="Sex" required>
+        <option value="">Select</option>
+        <option>Female</option>
+        <option>Male</option>
+        <option>Other</option>
+        <option>Prefer not to say</option>
+    </select></label>
+</div>

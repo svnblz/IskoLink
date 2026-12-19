@@ -9,8 +9,8 @@
         <h2>@(register ? "Set up your student account in under a minute." : "Every scholarship you applied for, in one place.")</h2>
         <p>@(register ? "Complete your profile once and use it for every application." : "Follow each application from submission to results and stay on top of deadlines.")</p>
         <ol>
-            <li><b>@(register ? "Create your account" : "Browse programs")</b><br>@(register ? "Email and password only. No documents needed." : "Compare eligibility and benefits.")</li>
-            <li><b>@(register ? "Complete your profile" : "Status you can trust")</b><br>@(register ? "Add your student number, program and GWA." : "See updates from the scholarship office.")</li>
+            <li><b>@(register ? "Create your account" : "Browse programs")</b><br>@(register ? "Enter your name, age, sex, email and password." : "Compare eligibility and benefits.")</li>
+            <li><b>@(register ? "Complete your profile" : "Status you can trust")</b><br>@(register ? "Complete your personal, school and household information to unlock document uploads." : "See updates from the scholarship office.")</li>
             <li><b>@(register ? "Apply and track" : "Free for PUP students")</b><br>One dashboard for every application.</li>
         </ol>
         <small>Polytechnic University of the Philippines · Scholarship tracking</small>
@@ -20,12 +20,16 @@
         <p>@(register ? "Free for students. You can browse scholarships without an account." : "Use the email address you registered with.")</p>
         <div asp-validation-summary="All" role="alert"></div>
         <input type="hidden" asp-for="ReturnUrl">
-        <label>Email<input asp-for="Email" type="email" autocomplete="username" required placeholder="you@@iskolarngbayan.pup.edu.ph"></label>
+        @if (Model is IskoLink.ViewModels.StudentRegistration registration)
+        {
+            <partial name="_RegistrationDetails" model="registration" />
+        }
+        <label>@(register ? "Email address (Gmail or school email)" : "Email")<input asp-for="Email" type="email" autocomplete="username" required placeholder="you@@example.com"></label>
         <label asp-for="Password">Password</label>
-        <div class="password"><input asp-for="Password" required autocomplete="@(register ? "new-password" : "current-password")" placeholder="Enter your password"><button type="button" aria-label="Show password"><img src="~/images/eye.svg" alt=""></button></div>
+        <div class="password"><input asp-for="Password" aria-describedby="@(register ? "password-guide" : null)" required autocomplete="@(register ? "new-password" : "current-password")" placeholder="Enter your password"><button type="button" aria-label="Show password"><img src="~/images/eye.svg" alt=""></button></div>
         @if (register)
         {
-            <small>Use 8+ characters with uppercase, lowercase, a number and a symbol.</small>
+            <partial name="_PasswordGuide" />
             <label asp-for="ConfirmPassword">Confirm password</label>
             <div class="password"><input asp-for="ConfirmPassword" required autocomplete="new-password" placeholder="Repeat your password"><button type="button" aria-label="Show password"><img src="~/images/eye.svg" alt=""></button></div>
         }

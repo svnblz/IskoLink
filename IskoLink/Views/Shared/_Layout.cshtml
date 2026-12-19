@@ -1,4 +1,4 @@
-﻿@using IskoLink.Models
+@using IskoLink.Models
 @using IskoLink.ViewModels
 <!DOCTYPE html>
 <html lang="en">
@@ -20,21 +20,31 @@
     <link rel="stylesheet" href="~/IskoLink.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true">
+    @if (User.IsAdmin())
+    {
+        <partial name="_Appearance" />
+    }
+    <link rel="stylesheet" href="~/css/logo.css" asp-append-version="true" />
 </head>
-
-<body class="@(User.IsInRole(Roles.Admin) ? "console" : "")">
+<body class="@(User.IsAdmin() ? "console" : "")">
     <header>
-        <nav class="navbar navbar-expand-lg brand-bar @(User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Admin) ? "admin-brand-bar" : ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "home-brand-bar" : "") box-shadow mb-3">
+        <nav class="navbar navbar-expand-lg brand-bar @(User.Identity?.IsAuthenticated == true && User.IsAdmin() ? "admin-brand-bar" : ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "home-brand-bar" : "") box-shadow mb-3">
             <div class="container">
-                <a class="navbar-brand brand-mark" asp-area="" asp-controller="Home" asp-action="Index">IskoLink</a>
-
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <a class="navbar-brand brand-mark" asp-area="" asp-controller="Home" asp-action="Index"><partial name="_IskoLogo" /></a>
+                @if (User.IsAdmin())
+                {
+                    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Change theme">
+                        <img src="~/images/admin-moon.svg" alt="" width="20" height="20">
+                        <img class="admin-dark-icon" src="~/images/admin-sun.svg" width="20" height="20" alt="">
+                    </button>
+                }
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-
                 <div id="navbarSupportedContent" class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
                     <ul class="navbar-nav me-auto">
-                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Admin))
+                        @if (User.Identity?.IsAuthenticated == true && User.IsAdmin())
                         {
                             <li class="nav-item">
                                 <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
@@ -81,6 +91,17 @@
                     </ul>
 
                     <ul class="navbar-nav align-items-center gap-3">
+                        @if (User.IsAdmin())
+                        {
+                            <li class="navbar-text">Hello,<br>@User.Identity?.Name</li>
+                            <li><form asp-controller="Account" asp-action="Logout" method="post">
+                                <button class="nav-link btn" type="submit">Log out</button>
+                            </form></li>
+                        }
+                        else
+                        {
+                            <li><a class="nav-link" asp-controller="Account" asp-action="Login">Admin sign in</a></li>
+                        }
                     </ul>
                 </div>
             </div>
@@ -88,7 +109,7 @@
     </header>
 
     <div class="container">
-        @if (User.IsInRole(Roles.Admin))
+        @if (User.IsAdmin())
         {
             <div class="admin-tools">
                 @if (Model is AdminDashboardViewModel dashboard)
@@ -106,25 +127,10 @@
                     {
                         <span class="deadline-link">No upcoming deadlines</span>
                     }
-
-                    <a class="returned-link"
-                       asp-controller="Admin"
-                       asp-action="Workspace"
-                       asp-route-section="Reports"
-                       asp-fragment="returned">
-                        Returned documents · @dashboard.ReturnedDocuments
-                    </a>
+                    <a class="returned-link" asp-controller="Admin" asp-action="Workspace" asp-route-section="Reports" asp-fragment="returned">Returned documents · @dashboard.ReturnedDocuments</a>
                 }
-
-                <a asp-controller="Admin"
-                   asp-action="Workspace"
-                   asp-route-section="Alerts">
-                    <img src="~/images/bell.svg" width="18" alt=""> Alerts @((Model as AdminDashboardViewModel)?.PendingApplications)
-                </a>
-
-                <a asp-controller="Admin"
-                   asp-action="Workspace"
-                   asp-route-section="Settings">Admin profile</a>
+                <a asp-controller="Admin" asp-action="Workspace" asp-route-section="Alerts"><img src="~/images/admin-bell.svg" width="19" height="19" alt=""><img class="admin-dark-icon" src="~/images/admin-bell-dark.svg" width="19" height="19" alt=""> Alerts @((Model as IskoLink.ViewModels.AdminDashboardViewModel)?.PendingApplications)</a>
+                <a asp-controller="Admin" asp-action="Workspace" asp-route-section="Settings">Admin profile</a>
             </div>
         }
 
@@ -138,15 +144,13 @@
             {
                 <div class="alert alert-soft-danger py-2">@TempData["Error"]</div>
             }
-
-            @RenderBody()
+@RenderBody()
         </main>
     </div>
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - IskoLink -
-            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+&copy; @DateTime.Now.Year - IskoLink - Scholarship Management &middot; <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
 
@@ -161,8 +165,10 @@
     <script defer src="~/js/console.js" asp-append-version="true"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@if (!User.IsAdmin())
+{
     <script src="~/js/site.js" asp-append-version="true"></script>
-
+}
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

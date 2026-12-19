@@ -33,6 +33,11 @@ namespace IskoLink.Models
 
         public bool IsActive { get; set; } = true;
 
+        public DateTime? DeletedAtUtc { get; set; }
+
+        [ConcurrencyCheck]
+        public bool IsDeleted { get; set; }
+
         public DateTime DateCreated { get; set; } = DateTime.UtcNow;
 
         // Navigation properties

@@ -1,56 +1,41 @@
-// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+// Shared interactions for the admin shell and standalone account pages.
+(() => {
+    const themeToggle = document.querySelector('#themeToggle');
+    const themeKey = 'iskolink-theme';
 
-(function () {
-    var buttons = document.querySelectorAll('.admin-password-toggle');
-    buttons.forEach(function (btn) {
-        var wrapper = btn.closest('.admin-password-wrap');
-        var input = wrapper && wrapper.querySelector('input');
-        if (!input) return;
-
-        btn.addEventListener('click', function () {
-            var show = input.getAttribute('type') === 'password';
-            input.setAttribute('type', show ? 'text' : 'password');
-            btn.classList.toggle('is-visible', show);
-            btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-            btn.setAttribute('title', show ? 'Hide password' : 'Show password');
-        });
-    });
-})();
-
-(function () {
-    var key = 'iskolink-theme';
-    var root = document.documentElement;
-    var btn = document.getElementById('themeToggle');
-
-    function apply(theme) {
-        if (theme === 'dark') root.setAttribute('data-theme', 'dark');
-        else root.removeAttribute('data-theme');
-
-        if (btn) {
-            var dark = theme === 'dark';
-            btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-            btn.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    function setTheme(theme) {
+        if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
+        else delete document.documentElement.dataset.theme;
+        try { localStorage.setItem(themeKey, theme); } catch { }
+        if (themeToggle) {
+            const nextLabel = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+            themeToggle.setAttribute('aria-label', nextLabel);
+            themeToggle.title = nextLabel;
         }
     }
 
-    var saved = localStorage.getItem(key);
-    if (saved !== 'dark' && saved !== 'light') {
-        saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-        // default to light to respect existing design unless user chose
-        saved = 'light';
-    }
-    // if user never chose, keep light (no class) unless they explicitly saved
-    if (localStorage.getItem(key) === 'dark') apply('dark');
-    else apply('light');
-
-    if (btn) {
-        btn.addEventListener('click', function () {
-            var isDark = root.getAttribute('data-theme') === 'dark';
-            var next = isDark ? 'light' : 'dark';
-            localStorage.setItem(key, next);
-            apply(next);
+    if (themeToggle) {
+        let current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        const label = current === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+        themeToggle.setAttribute('aria-label', label);
+        themeToggle.title = label;
+        themeToggle.addEventListener('click', () => {
+            current = current === 'dark' ? 'light' : 'dark';
+            setTheme(current);
         });
     }
+
+    document.querySelectorAll('.admin-password-toggle').forEach(toggle => {
+        toggle.addEventListener('click', () => {
+            const input = toggle.parentElement.querySelector('input');
+            if (!input) return;
+            const visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            toggle.classList.toggle('is-visible', visible);
+            toggle.setAttribute('aria-pressed', String(visible));
+            const label = visible ? 'Hide password' : 'Show password';
+            toggle.setAttribute('aria-label', label);
+            toggle.title = label;
+        });
+    });
 })();

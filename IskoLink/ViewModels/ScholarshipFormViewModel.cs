@@ -7,23 +7,19 @@ namespace IskoLink.ViewModels
     {
         public int? ScholarshipId { get; set; }
 
-        [Required]
-        [MaxLength(150)]
+        [Required, StringLength(150)]
         public string Name { get; set; } = string.Empty;
 
-        [Required]
-        [MaxLength(2000)]
+        [Required, StringLength(2000)]
         public string Description { get; set; } = string.Empty;
 
-        [MaxLength(200)]
+        [StringLength(200)]
         public string? Benefit { get; set; }
 
-        [Required]
-        [MaxLength(50)]
+        [Required, StringLength(50)]
         public string Category { get; set; } = string.Empty;
 
-        [Required]
-        [MaxLength(100)]
+        [Required, StringLength(100)]
         public string Provider { get; set; } = string.Empty;
 
         [DataType(DataType.Date)]
@@ -34,7 +30,6 @@ namespace IskoLink.ViewModels
 
         public bool IsActive { get; set; } = true;
 
-        // One requirement per line in the form for simple admin entry.
         [Display(Name = "Requirements (one per line)")]
         public string? RequirementsText { get; set; }
 
@@ -51,7 +46,9 @@ namespace IskoLink.ViewModels
                 Deadline = s.Deadline,
                 TotalSlots = s.TotalSlots,
                 IsActive = s.IsActive,
-                RequirementsText = string.Join(Environment.NewLine, s.Requirements.Select(r => r.Name))
+                RequirementsText = string.Join(
+                    Environment.NewLine,
+                    s.Requirements.Select(r => r.Name))
             };
         }
 
@@ -62,7 +59,8 @@ namespace IskoLink.ViewModels
                 ScholarshipId = ScholarshipId ?? 0,
                 Name = Name.Trim(),
                 Description = Description.Trim(),
-                Benefit = string.IsNullOrWhiteSpace(Benefit) ? null : Benefit.Trim(),
+                Benefit = string.IsNullOrWhiteSpace(Benefit)
+                    ? null : Benefit.Trim(),
                 Category = Category.Trim(),
                 Provider = Provider.Trim(),
                 Deadline = Deadline,
@@ -73,13 +71,19 @@ namespace IskoLink.ViewModels
 
         public List<ScholarshipRequirement> ParseRequirements()
         {
-            if (string.IsNullOrWhiteSpace(RequirementsText)) return new List<ScholarshipRequirement>();
+            if (string.IsNullOrWhiteSpace(RequirementsText))
+                return new List<ScholarshipRequirement>();
+
             return RequirementsText
-                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
+                .Split(new[] { "\r\n", "\n" },
+                    StringSplitOptions.RemoveEmptyEntries)
                 .Select(line => line.Trim())
                 .Where(line => !string.IsNullOrWhiteSpace(line))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Select(line => new ScholarshipRequirement { Name = line.Length > 100 ? line[..100] : line })
+                .Select(line => new ScholarshipRequirement
+                {
+                    Name = line.Length > 100 ? line[..100] : line
+                })
                 .ToList();
         }
     }

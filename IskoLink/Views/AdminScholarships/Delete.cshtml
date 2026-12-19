@@ -1,0 +1,18 @@
+@model Scholarship
+@{
+    ViewData["Title"] = "Delete scholarship";
+}
+
+<section class="panel">
+    <div class="panel-header"><h1 class="h4 mb-0">Delete scholarship</h1></div>
+    <div class="panel-body">
+        <h2 class="h5 text-break">@Model.Name</h2>
+        <p>@Model.Provider</p>
+        <p>This will remove the listing from the admin panel and scholarship directory. Students will no longer be able to apply.</p>
+        <p>The listing will remain in Deleted scholarships. Applications, drafts and documents will be preserved.</p>
+        <form asp-action="Delete" asp-route-id="@Model.ScholarshipId" method="post" class="d-inline">
+            <button type="submit" class="btn btn-danger">Delete scholarship</button>
+        </form>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</section>

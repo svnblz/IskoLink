@@ -7,23 +7,8 @@
     try { saved = new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch {}
     const grid = document.querySelector('.category-grid');
     let active;
-    let delay;
-    let hoverOpened = false;
 
-    function animatePanel(panel, card, opening) {
-        if (!panel.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const bounds = grid.getBoundingClientRect();
-        const rect = card.getBoundingClientRect();
-        const inset = [rect.top - bounds.top, bounds.right - rect.right,
-            bounds.bottom - rect.bottom, rect.left - bounds.left].map(v => v + 'px').join(' ');
-        return panel.animate([
-            {clipPath: 'inset(' + inset + ' round 26px)', opacity: 0},
-            {clipPath: 'inset(0 round 26px)', opacity: 1}
-        ], {duration: 220, easing: opening ? 'ease-out' : 'ease-in', direction: opening ? 'normal' : 'reverse'});
-    }
-
-    function closePanel(restoreFocus = false, immediate = false) {
-        clearTimeout(delay);
+    function closePanel(restoreFocus = false) {
         if (!active) return;
         const {card, panel} = active;
         active = null;
@@ -31,49 +16,30 @@
         grid.classList.remove('expanded');
         grid.querySelectorAll('.category-card').forEach(item => item.inert = false);
         panel.inert = true;
-        panel.getAnimations().forEach(animation => animation.cancel());
-        const animation = !immediate && animatePanel(panel, card, false);
-        if (animation) animation.onfinish = () => {
-            if (active?.panel !== panel && !grid.classList.contains('filtered')) panel.hidden = true;
-        };
-        else panel.hidden = true;
+        panel.hidden = true;
         if (restoreFocus) card.focus();
     }
 
-    function showPanel(card, hover) {
-        clearTimeout(delay);
+    function showPanel(card) {
         if (active || grid.classList.contains('filtered')) return;
         const panel = document.getElementById(card.getAttribute('aria-controls'));
         active = {card, panel};
-        hoverOpened = hover;
-        panel.getAnimations().forEach(animation => animation.cancel());
         panel.hidden = false;
         panel.inert = false;
         panel.querySelector('.program-rows').scrollTop = 0;
         card.setAttribute('aria-expanded', 'true');
         grid.classList.add('expanded');
         grid.querySelectorAll('.category-card').forEach(item => item.inert = true);
-        animatePanel(panel, card, true);
-        if (!hover || matchMedia('(max-width:760px)').matches) {
-            panel.querySelector('.close-category').focus({preventScroll: true});
-            if (grid.getBoundingClientRect().top < 0 || panel.getBoundingClientRect().bottom > innerHeight) grid.scrollIntoView({block:'start'});
-        }
+        panel.querySelector('.close-category').focus({preventScroll: true});
+        if (grid.getBoundingClientRect().top < 0 || panel.getBoundingClientRect().bottom > innerHeight) grid.scrollIntoView({block:'start'});
+
     }
 
     if (grid) {
         grid.querySelectorAll('.category-card').forEach(card => {
-            card.onpointerenter = event => {
-                if (event.pointerType !== 'mouse' || active || card.matches(":focus-visible")) return;
-                clearTimeout(delay);
-                delay = setTimeout(() => showPanel(card, true), 120);
-            };
-            card.onpointerleave = () => clearTimeout(delay);
-            card.onclick = event => showPanel(card, event.pointerType === 'mouse' && event.detail > 0);
+            card.onclick = () => showPanel(card);
         });
         grid.querySelectorAll('.close-category').forEach(button => button.onclick = () => closePanel(true));
-        grid.onpointerleave = event => {
-            if (event.pointerType === 'mouse' && hoverOpened) closePanel();
-        };
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && active) closePanel(true);
         });
@@ -86,7 +52,7 @@
         const term = query.value.trim().toLowerCase();
         const filtered = Boolean(term || only?.checked);
         if (grid && !keepPanel) {
-            closePanel(false, true);
+            closePanel();
             grid.classList.toggle('filtered', filtered);
             grid.querySelectorAll('.program-panel').forEach(panel => {
                 panel.hidden = !filtered;

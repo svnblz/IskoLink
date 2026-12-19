@@ -24,8 +24,7 @@
     <div>
         <small class="eyebrow">Scholarship directory</small>
         <h1>Browse scholarships</h1>
-        <p class="hover-copy">Hover over a category to see its scholarships, benefits and deadlines.</p>
-        <p class="tap-copy">Select a category to see its scholarships, benefits and deadlines.</p>
+        <p>Select a category to see its scholarships, benefits and deadlines.</p>
     </div>
     <div id="directory" data-owner="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">
         <label><input aria-label="Search scholarships" type="search" placeholder="Search scholarships"></label>
@@ -47,12 +46,12 @@
             <span class="program-count">@count @(count == 1 ? "scholarship" : "scholarships")</span>
             <strong>@groups[i].Item1</strong>
             <span>@groups[i].Item2</span>
-            <span class="explore-hint"><span class="hover-copy">Hover to explore</span><span class="tap-copy">Tap to explore</span><span aria-hidden="true">↗</span></span>
+            <span class="explore-hint"><span class="click-copy">Click to expand</span><span class="tap-copy">Tap to expand</span><span aria-hidden="true">↗</span></span>
         </button>
         <section class="program-panel" id="programs-@i" aria-labelledby="category-@i" hidden>
             <header>
                 <h2 id="category-@i">@groups[i].Item1</h2>
-                <button type="button" class="close-category"><span class="hover-copy">Move outside the box to return</span><span class="tap-copy">Back to categories</span></button>
+                <button type="button" class="close-category">Back to categories</button>
             </header>
             <div class="program-rows">
                 @if (count == 0) { <p class="program-note">No open scholarships in this category yet.</p> }

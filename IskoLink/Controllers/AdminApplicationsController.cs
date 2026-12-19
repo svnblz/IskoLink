@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IskoLink.Controllers
 {
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = Roles.AdminRoles)]
     public class AdminApplicationsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -37,7 +37,7 @@ namespace IskoLink.Controllers
 
             ViewBag.Status = status;
             ViewBag.ScholarshipId = scholarshipId;
-            ViewBag.Scholarships = await _context.Scholarships.OrderBy(s => s.Name).ToListAsync();
+            ViewBag.Scholarships = await _context.ListedScholarships.OrderBy(s => s.Name).ToListAsync();
 
             var list = await query.OrderByDescending(a => a.DateSubmitted).ToListAsync();
             return View(list);

@@ -1,5 +1,6 @@
 ﻿using IskoLink.Data;
 using IskoLink.Models;
+using IskoLink.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -27,8 +28,8 @@ namespace IskoLink.Controllers
         public async Task<IActionResult> Mine()
         {
             var userId = _userManager.GetUserId(User);
-            var list = await _context.Applications
-                .Where(a => a.ApplicantId == userId)
+            var list = await _context.ApplicantApplications(userId)
+
                 .Include(a => a.Scholarship)
                 .OrderByDescending(a => a.DateSubmitted)
                 .Select(a => new {
@@ -48,10 +49,10 @@ namespace IskoLink.Controllers
         public async Task<IActionResult> Details(int id)
         {
             var userId = _userManager.GetUserId(User);
-            var a = await _context.Applications
+            var a = await _context.ApplicantApplications(userId)
                 .Include(x => x.Scholarship)
                 .Include(x => x.Documents).ThenInclude(d => d.Requirement)
-                .FirstOrDefaultAsync(x => x.ApplicationId == id && x.ApplicantId == userId);
+                .FirstOrDefaultAsync(x => x.ApplicationId == id);
             if (a == null) return NotFound();
             return Json(new {
                 a.ApplicationId, a.ScholarshipId, Scholarship = a.Scholarship.Name,
@@ -66,9 +67,12 @@ namespace IskoLink.Controllers
         public async Task<IActionResult> Apply([FromForm] int scholarshipId)
         {
             var userId = _userManager.GetUserId(User)!;
-            var scholarship = await _context.Scholarships.Include(s => s.Applications).FirstOrDefaultAsync(s => s.ScholarshipId == scholarshipId && s.IsActive);
+            var applicant = await _userManager.GetUserAsync(User);
+            if (applicant == null || !ProfileFields.Complete(applicant))
+                return BadRequest(new { error = ProfileFields.CompletionNotice });
+            var scholarship = await _context.ListedScholarships.Include(s => s.Applications).FirstOrDefaultAsync(s => s.ScholarshipId == scholarshipId && s.IsActive);
             if (scholarship == null) return NotFound(new { error = "Scholarship not found or inactive." });
-            if (scholarship.Deadline.HasValue && scholarship.Deadline.Value < DateTime.UtcNow)
+            if (!ScholarshipDeadline.IsOpen(scholarship, ScholarshipDeadline.Today))
                 return BadRequest(new { error = "Scholarship deadline has passed." });
 
             var exists = await _context.Applications.AnyAsync(a => a.ApplicantId == userId && a.ScholarshipId == scholarshipId);
@@ -92,10 +96,12 @@ namespace IskoLink.Controllers
         public async Task<IActionResult> Upload([FromForm] int applicationId, [FromForm] int requirementId, IFormFile file)
         {
             var userId = _userManager.GetUserId(User);
-            var app = await _context.Applications.Include(a => a.Scholarship).ThenInclude(s => s.Requirements)
-                .FirstOrDefaultAsync(a => a.ApplicationId == applicationId && a.ApplicantId == userId);
-            if (app == null) return NotFound(new { error = "Application not found." });
+            var app = await _context.ApplicantApplications(userId).Include(a => a.Applicant).Include(a => a.Scholarship).ThenInclude(s => s.Requirements)
+                .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
+            if (app == null) return NotFound(new { error = "This application is unavailable. Return to My applications to see active scholarships." });
             if (app.Status != "Pending" && app.Status != ApplicationStatus.Draft) return BadRequest(new { error = "Only drafts and pending applications can be modified." });
+            if (!ProfileFields.Complete(app.Applicant))
+                return BadRequest(new { error = ProfileFields.CompletionNotice });
             if (!app.Scholarship.Requirements.Any(r => r.RequirementId == requirementId))
                 return BadRequest(new { error = "Invalid requirement for this scholarship." });
             if (file == null || file.Length == 0) return BadRequest(new { error = "No file uploaded." });
@@ -146,8 +152,8 @@ namespace IskoLink.Controllers
         public async Task<IActionResult> MyDocument(int documentId)
         {
             var userId = _userManager.GetUserId(User);
-            var doc = await _context.ApplicationDocuments.Include(d => d.Application)
-                .FirstOrDefaultAsync(d => d.DocumentId == documentId && d.Application.ApplicantId == userId);
+            var doc = await _context.ApplicantApplications(userId).SelectMany(a => a.Documents)
+                .FirstOrDefaultAsync(d => d.DocumentId == documentId);
             if (doc == null) return NotFound();
             var relative = doc.FilePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
             var fullPath = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), relative);
@@ -161,7 +167,7 @@ namespace IskoLink.Controllers
         public async Task<IActionResult> Cancel(int id)
         {
             var userId = _userManager.GetUserId(User);
-            var app = await _context.Applications.Include(a => a.Documents).FirstOrDefaultAsync(a => a.ApplicationId == id && a.ApplicantId == userId);
+            var app = await _context.ApplicantApplications(userId).Include(a => a.Documents).FirstOrDefaultAsync(a => a.ApplicationId == id);
             if (app == null) return NotFound();
             if (app.Status != "Pending" && app.Status != ApplicationStatus.Draft) return BadRequest(new { error = "Only drafts and pending applications can be cancelled." });
 

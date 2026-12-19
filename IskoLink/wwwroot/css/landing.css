@@ -1,15 +1,14 @@
 *{box-sizing:border-box}
-body{margin:0 auto 2.7vw;width:min(89%,1708px);background:#fff9f2;color:#381523;font:400 clamp(14px,.94vw,18px)/1.5 "Plus Jakarta Sans",sans-serif}
+body{margin:0;min-height:100svh;--gutter:max(5.5%,calc(50% - 854px));background:#fff9f2;color:#381523;font:400 clamp(14px,.94vw,18px)/1.5 "Plus Jakarta Sans",sans-serif}
 a{color:inherit;text-decoration:none}
 nav,.brand,.split,.steps,.tabs,.actions{display:flex;align-items:center;gap:1.2em}
-nav{min-height:min(5.84vw,112px);padding:1em 0;gap:2.2vw;flex-wrap:wrap}
+nav{min-height:min(5.84vw,112px);padding:1em var(--gutter);gap:min(2.2vw,42px);flex-wrap:wrap}
 .brand{font-size:1.5em;font-weight:bold;gap:.45em;color:#70132c}
-.brand span{width:2em;aspect-ratio:1;background:url(../images/iskolink.png) center/239%}
 .account{margin-left:auto}
 button,.button{display:inline-block;border:none;background:#70132c;color:white;padding:.92em 1.9em;border-radius:3em;font:inherit;font-weight:bold;cursor:pointer}
 nav .account,.ghost{border:1px solid currentColor;border-radius:3em;padding:.75em 1.7em;background:transparent}
 nav [aria-current]{font-weight:700}
-.intro{background:linear-gradient(90deg,#3b0514e0,#47051a00 68%),url(../images/campus.png) center/cover;color:white;aspect-ratio:1708/740;padding:5.1%;border-radius:min(2.1vw,40px)}
+.intro{background:linear-gradient(90deg,#3b0514e0,#47051a00 68%),url(../images/campus.png) center 42%/cover;color:white;min-height:min(40vw,780px);padding:clamp(3em,5vw,96px) var(--gutter);display:flex;flex-direction:column;justify-content:center}
 .intro small,.intro span{color:#ffdb83}
 small{font-size:.94em;font-weight:bold}
 .intro small:before{content:"";display:inline-block;vertical-align:middle;background:#ffdb83;width:3em;height:3px;margin-right:1em}
@@ -26,7 +25,9 @@ h2{font-size:clamp(30px,2.61vw,50px)}
 .steps b{background:#f5e9e0;color:#70132c;grid-row:span 2;align-self:start;border-radius:50%;padding:.8em}
 .steps strong{font-size:1.25em}
 .split{justify-content:space-between;flex-wrap:wrap}
-#featured,footer{padding:2.35% 2.8%;border-radius:min(1.8vw,34px)}
+/* Let each section paint to the edges while its content lines up with the navigation. */
+#steps,main>p[role=status]{padding-inline:var(--gutter)}
+#featured,footer{padding:clamp(1.4em,2.35vw,48px) var(--gutter)}
 #featured{background:#f5e9e0}
 .tabs{background:white;padding:5px;gap:0;border-radius:4em;width:54.6%}
 .tabs button{flex:1;padding:.92em 0;background:transparent;color:#381523}
@@ -46,52 +47,31 @@ dialog::backdrop{background:#22061699}
 [data-theme=dark] .cards button{background:#303033;color:white}
 [data-theme=dark] .gold{color:#381523}
 @media(max-width:1050px){.tabs{width:100%}.cards{grid-template-columns:1fr 1fr}.steps a{display:block}.steps b{display:inline-block;margin-right:.5em}.steps span{display:block}}
-@media(max-width:740px){body{width:92%}nav{gap:.7em}nav .account{margin-left:0}.intro{padding:3em 6%;background-position:65% center}.intro p{max-width:22em}h1{font-size:9vw}.actions,.steps{flex-wrap:wrap}.steps a{flex:100%}.tabs{overflow:auto}.tabs button{min-width:max-content;padding:.7em}.cards{grid-template-columns:1fr}#featured,footer{padding:1.4em;border-radius:20px}.split>*{min-width:0}.brand{width:100%}#steps{margin:2em 0}}
-/* Keep the standalone landing composition within the viewport in either theme. */
-html{min-height:100%;overflow-x:clip;background:#fff9f2}
-body{min-height:100vh;min-height:100svh;margin:0 auto;padding-bottom:2.7vw;width:min(89%,1708px);overflow-x:clip}
+@media(max-width:740px){body{--gutter:max(16px,4%)}nav{gap:.7em}nav .account{margin-left:0}.intro{min-height:480px;padding-block:10.5em 2.5em;background-position:right center;background-image:linear-gradient(90deg,#330311eb,#33031191),url(../images/campus.png)}.intro p{max-width:22em}h1{font-size:9vw}.actions,.steps{flex-wrap:wrap}.steps a{flex:100%}.tabs button{flex:1 0 auto;padding:.7em .25em;font-size:clamp(12px,3.6vw,14px)}.cards{grid-template-columns:1fr}.split>*{min-width:0}#steps{margin:2em 0}}
+@media(min-width:2100px){.intro{background-position:center 30%}}
+html{min-height:100%;background:#fff9f2}
 header#home{position:relative;isolation:isolate}
-header#home>nav{position:relative;z-index:2;max-width:83%;margin:0 auto;background:var(--cream,#fff9f2);color:var(--ink,#381523);border-radius:0 0 1.2em 1.2em}
+header#home>nav{position:relative;z-index:2;width:100%;background:var(--cream,#fff9f2);color:var(--ink,#381523);border-bottom:1px solid var(--line,#ead7d9)}
 .intro{position:relative;z-index:1}
-[data-theme=dark] html{background:#121212}
+html[data-theme=dark]{color-scheme:dark;background:#121212}
 [data-theme=dark] body{background:#121212;color:#f5f5f5}
-[data-theme=dark] nav{background:#242426;color:#f5f5f5}
-[data-theme=dark] nav a:not(.button){color:#f5f5f5}
-[data-theme=dark] nav .brand{color:#ffdb83}
-[data-theme=dark] nav .account,.ghost{border-color:#757579}
-[data-theme=dark] nav #themeToggle{background:#303033;color:#d4af67;border:1px solid #757579}
-[data-theme=dark] nav #themeToggle img{filter:brightness(0) saturate(100%) invert(78%) sepia(23%) saturate(560%) hue-rotate(3deg) brightness(93%)}
-[data-theme=dark] #steps{color:#f5f5f5}
-[data-theme=dark] .steps a{border-color:#404044;color:#f5f5f5}
-[data-theme=dark] .steps small,[data-theme=dark] #steps>small{color:#d4af67}
-[data-theme=dark] #featured{background:#1c1c1e;color:#f5f5f5;border:1px solid #404044}
+[data-theme=dark] header#home>nav{background:#1c1c1e;color:#f5f5f5}
+[data-theme=dark] #home nav a:not(.button),[data-theme=dark] #steps .steps a{color:#f5f5f5;border-color:#505055}
+[data-theme=dark] #home nav a[aria-current], [data-theme=dark] #steps>small,
+[data-theme=dark] dialog a,[data-theme=dark] footer a:not(.button){color:#fbba25}
+[data-theme=dark] .steps b{background:#303033;color:#fbba25}
+[data-theme=dark] #featured,[data-theme=dark] footer{background:#1c1c1e;color:#f5f5f5;border-block:1px solid #404044}
 [data-theme=dark] .tabs{background:#303033}
 [data-theme=dark] .tabs button{color:#f5f5f5}
-[data-theme=dark] .tabs [aria-pressed=true]{background:#8b1538;color:#f5f5f5}
-[data-theme=dark] .cards button{background:#242426;color:#f5f5f5;border:1px solid #404044}
-[data-theme=dark] .cards strong,[data-theme=dark] #featured h2{color:#f5f5f5}
-[data-theme=dark] #featured .button:not(.gold){background:#8b1538;color:#f5f5f5}
-[data-theme=dark] footer{background:#1c1c1e;color:#f5f5f5;border:1px solid #404044}
-[data-theme=dark] footer .gold{background:#d4af67;color:#301d24}
-[data-theme=dark] dialog{background:#242426;color:#f5f5f5;border:1px solid #404044}
-[data-theme=dark] dialog h2{color:#f5f5f5}
-[data-theme=dark] dialog a{color:#d4af67}
-@media(max-width:740px){body{width:92%;padding-bottom:1.2em}header#home>nav{max-width:100%}.intro{aspect-ratio:auto;min-height:480px}}
+[data-theme=dark] .tabs [aria-pressed=true]{background:#8b1538;color:white}
+[data-theme=dark] #featured .cards button,[data-theme=dark] dialog{background:#242426;color:#f5f5f5;border:1px solid #404044}
+[data-theme=dark] #featured .cards span,[data-theme=dark] #note{color:#d1d1d6}
+[data-theme=dark] .gold{background:#fbba25;color:#24180a}
+[data-theme=dark] #featured .button,[data-theme=dark] nav .button,[data-theme=dark] dialog button{background:#8b1538;color:white}
+#featured .tabs button{transform:none;box-shadow:none}
+#featured .cards button:has(> small){display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:center;column-gap:.6em}
+#featured .cards button:has(> small) :is(strong,span){grid-column:1/-1}
 
-/* Fully dark landing page surfaces */
-html:has(body > header#home){background:#fff9f2}
-html[data-theme=dark]:has(body > header#home),html[data-theme=dark]:has(body > header#home) body{background:#000!important;color:#f5f5f5}
-html[data-theme=dark]:has(body > header#home) body > header#home>nav,
-html[data-theme=dark]:has(body > header#home) #featured,
-html[data-theme=dark]:has(body > header#home) .cards button,
-html[data-theme=dark]:has(body > header#home) dialog{background-color:#000!important}
-html[data-theme=dark]:has(body > header#home) .tabs{background:#1c1c1e}
-html[data-theme=dark]:has(body > header#home) .tabs button:not([aria-pressed=true]){background:#1c1c1e;color:#f5f5f5}
-html[data-theme=dark]:has(body > header#home) :is(#steps,.cards button,#featured,footer,dialog){border-color:#404044}
-html[data-theme=dark]:has(body > header#home) footer{background:#000!important}
-html[data-theme=dark]:has(body > header#home) footer .gold{background:#d4af67;color:#121212}
-html[data-theme=dark]:has(body > header#home) .program-note{background:#1c1c1e;color:#f5f5f5}
-html[data-theme=dark]:has(body > header#home) .steps b{background:#242426;color:#d4af67}
 
 /* Landing navigation theme control */
 body>header#home>nav #themeToggle{
@@ -102,19 +82,46 @@ body>header#home>nav #themeToggle{
 body>header#home>nav #themeToggle:hover,
 body>header#home>nav #themeToggle:focus-visible{background:#f3e6d5;outline:2px solid #800020;outline-offset:2px}
 body>header#home>nav #themeToggle img{display:block;width:20px;height:20px;object-fit:contain;filter:none}
-[data-theme=dark] body>header#home>nav #themeToggle{background:#000;color:#d4af67;border-color:#757579}
+[data-theme=dark] body>header#home>nav #themeToggle{background:#303033;color:#fbba25;border-color:#757579}
 [data-theme=dark] body>header#home>nav #themeToggle:hover,
 [data-theme=dark] body>header#home>nav #themeToggle:focus-visible{background:#242426;outline-color:#d4af67}
 [data-theme=dark] body>header#home>nav #themeToggle img{filter:brightness(0) saturate(100%) invert(78%) sepia(23%) saturate(560%) hue-rotate(3deg) brightness(93%)}
 
-/* Keep theme control independent of the shared landing button treatment. */
-body>header#home>nav button#themeToggle{
-    appearance:none;-webkit-appearance:none;flex:0 0 48px;width:48px;height:48px;
-    min-width:48px;min-height:48px;padding:0;margin:0;
-    display:grid;place-items:center;border:1px solid #ead7d9;border-radius:12px;
-    background:transparent!important;color:#381523;box-shadow:none;filter:none;
+@media(min-width:1051px){.cards:has(> button:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Keep hidden categories out of the grid and align cards at the top. */
+#featured .cards[hidden]{display:none}
+#featured .cards button{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+html:not([data-theme=dark]) #featured :is(.cards strong,.tabs button[aria-pressed=false]){color:#70132c}
+html:not([data-theme=dark]) #featured .cards span{color:#684752}
+
+#featured .tabs{position:relative;isolation:isolate}
+#featured .tabs::before{
+    content:"";position:absolute;inset:5px auto 5px 0;
+    width:var(--pill-width,0px);transform:translateX(var(--pill-left,5px));
+    background:#70132c;border-radius:inherit;z-index:-1;
 }
-body>header#home>nav button#themeToggle:hover{background:#f3e6d5!important}
-body>header#home>nav button#themeToggle img{width:20px;height:20px}
-[data-theme=dark] body>header#home>nav button#themeToggle{background:#000!important;border-color:#757579;color:#d4af67}
-[data-theme=dark] body>header#home>nav button#themeToggle:hover{background:#242426!important;border-color:#d4af67}
+[data-theme=dark] #featured .tabs::before{background:#8b1538}
+#featured .tabs[data-ready] button[aria-pressed]{background:transparent}
+@media(prefers-reduced-motion:no-preference){
+    #featured .tabs[data-ready]::before{transition:transform 280ms ease-out,width 280ms ease-out}
+    #featured .tabs button{transition:color 280ms ease-out}
+    #featured .cards:not([hidden]){animation:featured-in 280ms ease-out}
+}
+@keyframes featured-in{from{opacity:0}to{opacity:1}}
+
+@media(max-width:960px){
+    header#home>nav{gap:1em;justify-content:center}
+    header#home>nav .account{margin-left:0}
+    header#home>nav .brand{flex:1 0 calc(100% - 64px);order:-2}
+    header#home>nav #themeToggle{order:-1}
+    header#home>nav :is(.account,.button,form button){padding:.7em 1em}
+}
+@media(max-width:600px){
+    header#home>nav{display:grid;grid-template-columns:1fr auto 1fr;gap:1em .6em;justify-items:center}
+    header#home>nav .brand{grid-column:span 2;justify-self:start}
+    header#home>nav #themeToggle{justify-self:end}
+    header#home>nav :is(.account,.button,form button){padding:.7em .65em;white-space:nowrap}
+    header#home>nav .account{justify-self:start}
+    header#home>nav :is(.button,form){justify-self:end}
+}
